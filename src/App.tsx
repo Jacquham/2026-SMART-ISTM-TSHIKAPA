@@ -14,6 +14,7 @@ import Enseignants from './pages/Enseignants';
 import CoursPage from './pages/Cours';
 import EspaceSection from './pages/EspaceSection';
 import RapportsRecus from './pages/RapportsRecus';
+import Finances from './pages/Finances';
 import { useAuth } from './lib/auth';
 import { isSupabaseConfigured } from './lib/supabase';
 
@@ -68,6 +69,7 @@ export default function App() {
         <Route path="/cours" element={<CoursPage />} />
         <Route path="/ma-section" element={<EspaceSection />} />
         <Route path="/rapports" element={<RapportsRecus />} />
+        <Route path="/finances" element={<Finances />} />
         <Route path="*" element={<NotFound />} />
       </Routes>
     </AppShell>
