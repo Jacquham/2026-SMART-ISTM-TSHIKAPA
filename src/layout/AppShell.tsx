@@ -32,6 +32,8 @@ export default function AppShell({ children }: { children: ReactNode }) {
     aRole('admin_central') || aRole('sgac') || aRole('dg') || aRole('chef_section');
 
   const voitRapports = aRole('sgac') || aRole('dg');
+    const voitFinances =
+    aRole('dg') || aRole('ab') || aRole('caissier') || aRole('auditeur') || aRole('admin_central');
 
   const classeLien = (couleurActive: string, couleurRepos: string) =>
     ({ isActive }: { isActive: boolean }) =>
@@ -65,6 +67,15 @@ export default function AppShell({ children }: { children: ReactNode }) {
           {e.nom}
         </NavLink>
       ))}
+            {voitFinances && (
+        <NavLink
+          to="/finances"
+          onClick={() => setOpen(false)}
+          className={classeLien('bg-navy-700 text-white', 'bg-gold-100 text-navy-900 hover:bg-gold-400')}
+        >
+          Finances des étudiants
+        </NavLink>
+      )}
       {aRole('chef_section') && (
         <NavLink
           to="/ma-section"
