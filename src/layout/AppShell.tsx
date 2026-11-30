@@ -32,6 +32,14 @@ export default function AppShell({ children }: { children: ReactNode }) {
     aRole('admin_central') || aRole('sgac') || aRole('dg') || aRole('chef_section');
 
   const voitRapports = aRole('sgac') || aRole('dg');
+    const voitDirection =
+    aRole('dg') ||
+    aRole('sgac') ||
+    aRole('sgr') ||
+    aRole('sgad') ||
+    aRole('ab') ||
+    aRole('admin_central') ||
+    aRole('auditeur');
     const voitFinances =
     aRole('dg') || aRole('ab') || aRole('caissier') || aRole('auditeur') || aRole('admin_central');
 
