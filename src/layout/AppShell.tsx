@@ -75,6 +75,15 @@ export default function AppShell({ children }: { children: ReactNode }) {
           {e.nom}
         </NavLink>
       ))}
+            {voitDirection && (
+        <NavLink
+          to="/direction"
+          onClick={() => setOpen(false)}
+          className={classeLien('bg-navy-700 text-white', 'bg-navy-50 text-navy-700 hover:bg-navy-100')}
+        >
+          Direction générale
+        </NavLink>
+      )}
             {voitFinances && (
         <NavLink
           to="/finances"
