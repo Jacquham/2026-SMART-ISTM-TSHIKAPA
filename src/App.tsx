@@ -71,7 +71,7 @@ export default function App() {
         <Route path="/ma-section" element={<EspaceSection />} />
         <Route path="/rapports" element={<RapportsRecus />} />
         <Route path="/finances" element={<Finances />} />
-        import Direction from './pages/Direction';
+        <Route path="/direction" element={<Direction />} />
         <Route path="*" element={<NotFound />} />
       </Routes>
     </AppShell>
