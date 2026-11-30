@@ -15,6 +15,7 @@ import CoursPage from './pages/Cours';
 import EspaceSection from './pages/EspaceSection';
 import RapportsRecus from './pages/RapportsRecus';
 import Finances from './pages/Finances';
+import Direction from './pages/Direction';
 import { useAuth } from './lib/auth';
 import { isSupabaseConfigured } from './lib/supabase';
 
