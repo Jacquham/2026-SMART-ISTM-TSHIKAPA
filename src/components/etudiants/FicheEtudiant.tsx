@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { supabase } from '../../lib/supabase';
 import PhotoEtudiant from './PhotoEtudiant';
+import ReleveNotes from '../notes/ReleveNotes';
 import type { EtudiantFiche } from './types';
 
 type Cle =
@@ -151,6 +152,7 @@ export default function FicheEtudiant({ etudiant, sectionNom, peutModifier, onCh
           </div>
         </form>
       )}
+            <ReleveNotes etudiantId={etudiant.id} />
     </section>
   );
   }
