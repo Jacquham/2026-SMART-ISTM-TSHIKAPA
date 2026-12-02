@@ -1,6 +1,8 @@
-import { useCallback, useEffect, useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useState, type ChangeEvent, type FormEvent } from 'react';
 import { supabase } from '../../lib/supabase';
 import { useAuth } from '../../lib/auth';
+import { televerserPieces } from '../../lib/pieces';
+import PiecesRapport from './PiecesRapport';
 import { COLONNES_RAPPORT, COLONNES_REPONSE, type Rapport, type Reponse } from './types';
 
 type Props = { sectionId: string; onNotification: () => void };
@@ -13,6 +15,8 @@ export default function RapportsChef({ sectionId, onNotification }: Props) {
   const [reponses, setReponses] = useState<Reponse[]>([]);
   const [titre, setTitre] = useState('');
   const [contenu, setContenu] = useState('');
+  const [fichiers, setFichiers] = useState<File[]>([]);
+  const [descriptionPieces, setDescriptionPieces] = useState('');
   const [erreur, setErreur] = useState<string | null>(null);
   const [envoi, setEnvoi] = useState(false);
 
@@ -29,20 +33,33 @@ export default function RapportsChef({ sectionId, onNotification }: Props) {
     void charger();
   }, [charger]);
 
+  const choisirFichiers = (ev: ChangeEvent<HTMLInputElement>) => {
+    setFichiers(Array.from(ev.target.files ?? []));
+  };
+
   const transmettre = async (e: FormEvent) => {
     e.preventDefault();
     setErreur(null);
     setEnvoi(true);
-    const { error } = await supabase
+    const { data, error } = await supabase
       .from('rapports')
-      .insert({ section_id: sectionId, titre: titre.trim(), contenu: contenu.trim(), transmis_par: session?.user.id });
-    setEnvoi(false);
-    if (error) {
+      .insert({ section_id: sectionId, titre: titre.trim(), contenu: contenu.trim(), transmis_par: session?.user.id })
+      .select('id')
+      .single();
+    if (error || !data) {
+      setEnvoi(false);
       setErreur('Transmission refusée : vérifiez vos droits.');
       return;
     }
+    if (fichiers.length > 0) {
+      const message = await televerserPieces(String(data.id), fichiers, descriptionPieces, session?.user.id);
+      if (message) setErreur(`Rapport transmis, mais : ${message}`);
+    }
+    setEnvoi(false);
     setTitre('');
     setContenu('');
+    setFichiers([]);
+    setDescriptionPieces('');
     await charger();
   };
 
@@ -59,6 +76,23 @@ export default function RapportsChef({ sectionId, onNotification }: Props) {
         <form onSubmit={transmettre} className="mt-3 space-y-3">
           <input aria-label="Titre du rapport" placeholder="Titre du rapport" required value={titre} onChange={(ev) => setTitre(ev.target.value)} className={champ} />
           <textarea aria-label="Contenu du rapport" placeholder="Contenu du rapport" required rows={5} value={contenu} onChange={(ev) => setContenu(ev.target.value)} className={champ} />
+          <div className="rounded-lg border border-dashed border-navy-300 p-3">
+            <label className="btn-secondary cursor-pointer">
+              Joindre des documents ou des photos
+              <input type="file" multiple accept="image/*,.pdf,.doc,.docx,.xls,.xlsx" className="hidden" onChange={choisirFichiers} />
+            </label>
+            {fichiers.length > 0 && (
+              <ul className="mt-2 space-y-1 text-xs text-slate-600">
+                {fichiers.map((f) => (
+                  <li key={`${f.name}-${f.size}`}>
+                    {f.name} ({Math.max(1, Math.round(f.size / 1024))} Ko)
+                  </li>
+                ))}
+              </ul>
+            )}
+            <textarea aria-label="Description des pièces jointes" placeholder="Description des pièces jointes (facultatif)" rows={2} value={descriptionPieces} onChange={(ev) => setDescriptionPieces(ev.target.value)} className={`${champ} mt-2`} />
+            <p className="mt-1 text-xs text-slate-500">10 Mo maximum par fichier. Tous les fichiers sont envoyés en même temps.</p>
+          </div>
           {erreur && (
             <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-600">
               {erreur}
@@ -84,6 +118,7 @@ export default function RapportsChef({ sectionId, onNotification }: Props) {
                 </div>
                 <p className="mt-1 text-xs text-slate-500">{new Date(r.transmis_le).toLocaleDateString('fr-FR')}</p>
                 <p className="mt-2 whitespace-pre-wrap text-sm text-slate-700">{r.contenu}</p>
+                <PiecesRapport rapportId={r.id} />
                 {siennes.map((x) => (
                   <div key={x.id} className="mt-3 rounded-lg border-l-4 border-l-gold-500 bg-gold-100 p-3">
                     <p className="text-xs font-semibold text-navy-900">Réponse du SGAC</p>
@@ -102,4 +137,4 @@ export default function RapportsChef({ sectionId, onNotification }: Props) {
       </div>
     </section>
   );
-      }
+                                             }
