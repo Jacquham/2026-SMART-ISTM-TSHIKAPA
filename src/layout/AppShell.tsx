@@ -32,6 +32,8 @@ export default function AppShell({ children }: { children: ReactNode }) {
     aRole('admin_central') || aRole('sgac') || aRole('dg') || aRole('chef_section');
 
   const voitRapports = aRole('sgac') || aRole('dg');
+    const voitRecherche =
+    aRole('sgr') || aRole('sgac') || aRole('dg') || aRole('auditeur') || aRole('admin_central');
     const voitNotes = aRole('sgac') || aRole('chef_section') || aRole('president_jury') || aRole('dg');
     const voitDirection =
     aRole('dg') ||
@@ -92,6 +94,15 @@ export default function AppShell({ children }: { children: ReactNode }) {
           className={classeLien('bg-navy-700 text-white', 'bg-green-50 text-green-700 hover:bg-green-100')}
         >
           Notes de cours
+        </NavLink>
+      )}
+            {voitRecherche && (
+        <NavLink
+          to="/recherche"
+          onClick={() => setOpen(false)}
+          className={classeLien('bg-navy-700 text-white', 'bg-sky-50 text-sky-600 hover:bg-sky-100')}
+        >
+          Recherche scientifique
         </NavLink>
       )}
             {voitFinances && (
