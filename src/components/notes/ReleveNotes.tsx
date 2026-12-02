@@ -1,16 +1,24 @@
 import { useEffect, useState } from 'react';
 import { supabase } from '../../lib/supabase';
+import { imprimerBulletin, telechargerBulletinWord, type Identite } from '../../lib/bulletin';
 import { LIBELLE_RESULTAT, type LigneReleve } from './types';
 
 export default function ReleveNotes({ etudiantId }: { etudiantId: string }) {
   const [lignes, setLignes] = useState<LigneReleve[] | null>(null);
+  const [identite, setIdentite] = useState<Identite | null>(null);
 
   useEffect(() => {
     let actif = true;
-    supabase.rpc('releve_etudiant', { p_etudiant: etudiantId }).then(({ data, error }) => {
+    (async () => {
+      const [r, i] = await Promise.all([
+        supabase.rpc('releve_etudiant', { p_etudiant: etudiantId }),
+        supabase.rpc('identite_bulletin', { p_etudiant: etudiantId }),
+      ]);
       if (!actif) return;
-      setLignes(error ? null : ((data as LigneReleve[] | null) ?? []));
-    });
+      setLignes(r.error ? null : ((r.data as LigneReleve[] | null) ?? []));
+      const ident = (i.data as Identite[] | null) ?? [];
+      setIdentite(i.error || ident.length === 0 ? null : ident[0]);
+    })();
     return () => {
       actif = false;
     };
@@ -24,6 +32,16 @@ export default function ReleveNotes({ etudiantId }: { etudiantId: string }) {
     <div className="mt-4 rounded-lg bg-navy-50 p-3">
       <p className="text-sm font-semibold text-navy-800">Relevé de notes (notes validées par le jury)</p>
       <p className="text-xs text-slate-500">{credits} crédit(s) validé(s)</p>
+      {identite && (
+        <div className="mt-2 flex gap-2">
+          <button type="button" onClick={() => imprimerBulletin(identite, lignes)} className="btn-primary flex-1">
+            Bulletin PDF
+          </button>
+          <button type="button" onClick={() => telechargerBulletinWord(identite, lignes)} className="btn-secondary flex-1">
+            Bulletin Word
+          </button>
+        </div>
+      )}
       <ul className="mt-2 space-y-2">
         {lignes.length === 0 && <li className="text-sm text-slate-500">Aucune note validée pour le moment.</li>}
         {lignes.map((l) => (
@@ -43,4 +61,4 @@ export default function ReleveNotes({ etudiantId }: { etudiantId: string }) {
       </ul>
     </div>
   );
-        }
+}
