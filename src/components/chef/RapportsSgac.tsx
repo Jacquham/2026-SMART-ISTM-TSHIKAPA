@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { supabase } from '../../lib/supabase';
 import { useAuth } from '../../lib/auth';
+import PiecesRapport from './PiecesRapport';
 import { COLONNES_RAPPORT, COLONNES_REPONSE, type Rapport, type Reponse, type SectionRef } from './types';
 
 type Props = { onNotification: () => void };
@@ -85,6 +86,7 @@ export default function RapportsSgac({ onNotification }: Props) {
               </div>
               <p className="mt-1 text-xs text-slate-500">{new Date(r.transmis_le).toLocaleDateString('fr-FR')}</p>
               <p className="mt-2 whitespace-pre-wrap text-sm text-slate-700">{r.contenu}</p>
+                            <PiecesRapport rapportId={r.id} />
 
               {siennes.map((x) => (
                 <div key={x.id} className="mt-3 rounded-lg bg-gold-100 p-3">
