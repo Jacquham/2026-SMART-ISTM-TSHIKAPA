@@ -18,6 +18,7 @@ import Finances from './pages/Finances';
 import Direction from './pages/Direction';
 import Notes from './pages/Notes';
 import Recherche from './pages/Recherche';
+import PersonnelAdmin from './pages/PersonnelAdmin';
 import { useAuth } from './lib/auth';
 import { isSupabaseConfigured } from './lib/supabase';
 
@@ -76,6 +77,7 @@ export default function App() {
         <Route path="/direction" element={<Direction />} />
                 <Route path="/notes" element={<Notes />} />
                 <Route path="/recherche" element={<Recherche />} />
+                <Route path="/personnel" element={<PersonnelAdmin />} />
         <Route path="*" element={<NotFound />} />
       </Routes>
     </AppShell>
