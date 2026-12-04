@@ -105,6 +105,15 @@ export default function AppShell({ children }: { children: ReactNode }) {
           Recherche scientifique
         </NavLink>
       )}
+            {voitPersonnel && (
+        <NavLink
+          to="/personnel"
+          onClick={() => setOpen(false)}
+          className={classeLien('bg-navy-700 text-white', 'bg-gold-100 text-navy-900 hover:bg-gold-400')}
+        >
+          Personnel administratif
+        </NavLink>
+      )}
             {voitFinances && (
         <NavLink
           to="/finances"
