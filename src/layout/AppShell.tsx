@@ -32,6 +32,8 @@ export default function AppShell({ children }: { children: ReactNode }) {
     aRole('admin_central') || aRole('sgac') || aRole('dg') || aRole('chef_section');
 
   const voitRapports = aRole('sgac') || aRole('dg');
+    const voitCourrier =
+    aRole('sgad') || aRole('dg') || aRole('auditeur') || aRole('sgac') || aRole('sgr') || aRole('ab');
 
   const voitRecherche =
     aRole('sgr') || aRole('sgac') || aRole('dg') || aRole('auditeur') || aRole('admin_central');
@@ -121,6 +123,15 @@ export default function AppShell({ children }: { children: ReactNode }) {
           className={classeLien('bg-navy-700 text-white', 'bg-gold-100 text-navy-900 hover:bg-gold-400')}
         >
           Personnel administratif
+        </NavLink>
+      )}
+            {voitCourrier && (
+        <NavLink
+          to="/courrier"
+          onClick={() => setOpen(false)}
+          className={classeLien('bg-navy-700 text-white', 'bg-sky-50 text-sky-600 hover:bg-sky-100')}
+        >
+          Courrier et archives
         </NavLink>
       )}
       {voitFinances && (
