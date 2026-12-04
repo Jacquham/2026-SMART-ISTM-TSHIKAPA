@@ -32,10 +32,14 @@ export default function AppShell({ children }: { children: ReactNode }) {
     aRole('admin_central') || aRole('sgac') || aRole('dg') || aRole('chef_section');
 
   const voitRapports = aRole('sgac') || aRole('dg');
-    const voitRecherche =
+
+  const voitRecherche =
     aRole('sgr') || aRole('sgac') || aRole('dg') || aRole('auditeur') || aRole('admin_central');
-    const voitNotes = aRole('sgac') || aRole('chef_section') || aRole('president_jury') || aRole('dg');
-    const voitDirection =
+
+  const voitNotes =
+    aRole('sgac') || aRole('chef_section') || aRole('president_jury') || aRole('dg');
+
+  const voitDirection =
     aRole('dg') ||
     aRole('sgac') ||
     aRole('sgr') ||
@@ -43,8 +47,13 @@ export default function AppShell({ children }: { children: ReactNode }) {
     aRole('ab') ||
     aRole('admin_central') ||
     aRole('auditeur');
-    const voitFinances =
+
+  const voitFinances =
     aRole('dg') || aRole('ab') || aRole('caissier') || aRole('auditeur') || aRole('admin_central');
+
+  // Personnel administratif : l'administrateur technique n'y a pas accès (données sensibles).
+  const voitPersonnel =
+    aRole('sgad') || aRole('gest_rh') || aRole('dg') || aRole('auditeur');
 
   const classeLien = (couleurActive: string, couleurRepos: string) =>
     ({ isActive }: { isActive: boolean }) =>
@@ -78,7 +87,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
           {e.nom}
         </NavLink>
       ))}
-            {voitDirection && (
+      {voitDirection && (
         <NavLink
           to="/direction"
           onClick={() => setOpen(false)}
@@ -87,7 +96,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
           Direction générale
         </NavLink>
       )}
-            {voitNotes && (
+      {voitNotes && (
         <NavLink
           to="/notes"
           onClick={() => setOpen(false)}
@@ -96,7 +105,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
           Notes de cours
         </NavLink>
       )}
-            {voitRecherche && (
+      {voitRecherche && (
         <NavLink
           to="/recherche"
           onClick={() => setOpen(false)}
@@ -105,7 +114,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
           Recherche scientifique
         </NavLink>
       )}
-            {voitPersonnel && (
+      {voitPersonnel && (
         <NavLink
           to="/personnel"
           onClick={() => setOpen(false)}
@@ -114,7 +123,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
           Personnel administratif
         </NavLink>
       )}
-            {voitFinances && (
+      {voitFinances && (
         <NavLink
           to="/finances"
           onClick={() => setOpen(false)}
@@ -269,4 +278,4 @@ export default function AppShell({ children }: { children: ReactNode }) {
       </div>
     </div>
   );
-                                }
+          }
