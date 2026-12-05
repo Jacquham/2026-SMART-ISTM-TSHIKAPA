@@ -5,6 +5,7 @@ import DossierPersonnel from '../components/personnel/DossierPersonnel';
 import FormulairePersonnel from '../components/personnel/FormulairePersonnel';
 import ListePersonnel from '../components/personnel/ListePersonnel';
 import PaiePersonnel from '../components/personnel/PaiePersonnel';
+import PointagePersonnel from '../components/personnel/PointagePersonnel';
 import StatsParService from '../components/personnel/StatsParService';
 import StatsPersonnel from '../components/personnel/StatsPersonnel';
 import { COLONNES_PERSONNEL, type Personnel } from '../components/personnel/types';
@@ -15,6 +16,7 @@ export default function PersonnelAdmin() {
   const [choisiId, setChoisiId] = useState<string | null>(null);
   const [nouveau, setNouveau] = useState(false);
   const [paie, setPaie] = useState(false);
+  const [pointage, setPointage] = useState(false);
   const [parService, setParService] = useState(false);
   const [version, setVersion] = useState(0);
 
@@ -51,7 +53,9 @@ export default function PersonnelAdmin() {
       <section className="rounded-2xl bg-brand-gradient p-5 text-white shadow-card sm:p-6">
         <p className="text-xs font-semibold uppercase tracking-wide text-gold-400">Secrétariat général administratif</p>
         <h1 className="mt-1 text-2xl font-bold text-white">Personnel administratif et technique</h1>
-        <p className="mt-1 text-sm text-navy-100">Dossiers, mouvements, congés, absences, pièces et paie.</p>
+        <p className="mt-1 text-sm text-navy-100">
+          Dossiers, mouvements, congés, absences, pointage, pièces et paie.
+        </p>
       </section>
 
       <StatsPersonnel version={version} />
@@ -98,6 +102,21 @@ export default function PersonnelAdmin() {
       <div>
         <button
           type="button"
+          onClick={() => setPointage(!pointage)}
+          className="w-full rounded-lg border border-navy-300 bg-white px-4 py-3 text-base font-semibold text-navy-700"
+        >
+          {pointage ? 'Masquer le pointage quotidien' : 'Pointage quotidien'}
+        </button>
+        {pointage && (
+          <div className="mt-3">
+            <PointagePersonnel />
+          </div>
+        )}
+      </div>
+
+      <div>
+        <button
+          type="button"
           onClick={() => setPaie(!paie)}
           className="w-full rounded-lg border border-navy-300 bg-white px-4 py-3 text-base font-semibold text-navy-700"
         >
@@ -119,4 +138,4 @@ export default function PersonnelAdmin() {
       />
     </div>
   );
-          }
+      }
