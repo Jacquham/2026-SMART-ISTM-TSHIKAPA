@@ -67,6 +67,10 @@ export default function AppShell({ children }: { children: ReactNode }) {
   // Patrimoine et infrastructures : le SGAD gère, le DG, l'AB et l'auditeur consultent.
   const voitPatrimoine = aRole('sgad') || aRole('dg') || aRole('ab') || aRole('auditeur');
 
+  // Laboratoires et équipements : le SGAD gère, le DG, le SGAC, les chefs de section et l'auditeur consultent.
+  const voitLabos =
+    aRole('sgad') || aRole('dg') || aRole('sgac') || aRole('chef_section') || aRole('auditeur');
+
   const classeLien = (couleurActive: string, couleurRepos: string) =>
     ({ isActive }: { isActive: boolean }) =>
       `mt-2 flex items-center justify-between rounded-lg px-3 py-2 text-sm font-semibold ${isActive ? couleurActive : couleurRepos}`;
@@ -168,6 +172,15 @@ export default function AppShell({ children }: { children: ReactNode }) {
           className={classeLien('bg-navy-700 text-white', 'bg-green-50 text-green-700 hover:bg-green-100')}
         >
           Patrimoine et infrastructures
+        </NavLink>
+      )}
+      {voitLabos && (
+        <NavLink
+          to="/laboratoires"
+          onClick={() => setOpen(false)}
+          className={classeLien('bg-navy-700 text-white', 'bg-sky-50 text-sky-600 hover:bg-sky-100')}
+        >
+          Laboratoires et équipements
         </NavLink>
       )}
       {voitCourrier && (
