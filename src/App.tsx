@@ -22,6 +22,7 @@ import PersonnelAdmin from './pages/PersonnelAdmin';
 import Courrier from './pages/Courrier';
 import Budget from './pages/Budget';
 import Bibliotheque from './pages/Bibliotheque';
+import Patrimoine from './pages/Patrimoine';
 import { useAuth } from './lib/auth';
 import { isSupabaseConfigured } from './lib/supabase';
 
@@ -84,6 +85,7 @@ export default function App() {
         <Route path="/courrier" element={<Courrier />} />
         <Route path="/budget" element={<Budget />} />
         <Route path="/bibliotheque" element={<Bibliotheque />} />
+        <Route path="/patrimoine" element={<Patrimoine />} />
         <Route path="*" element={<NotFound />} />
       </Routes>
     </AppShell>
