@@ -26,6 +26,7 @@ const LIENS: Record<string, { to: string; texte: string }> = {
   'SEC-01': { to: '/comptes', texte: 'Ouvrir les comptes' },
   'DOC-02': { to: '/courrier', texte: 'Ouvrir le courrier' },
   'BUD-04': { to: '/personnel', texte: 'Ouvrir la paie du personnel' },
+  'BUD-01': { to: '/budget', texte: 'Ouvrir le budget et les engagements' },
 };
 export default function EspacePage() {
   const { id } = useParams();
