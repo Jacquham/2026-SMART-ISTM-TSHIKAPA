@@ -1,17 +1,20 @@
 import { useCallback, useEffect, useState } from 'react';
 import { supabase } from '../lib/supabase';
 import { useAuth } from '../lib/auth';
+import DepensesBudget from '../components/budget/DepensesBudget';
 import EngagementsBudget from '../components/budget/EngagementsBudget';
 import SituationBudget from '../components/budget/SituationBudget';
 import { anneeCourante, type LigneSituation } from '../components/budget/types';
 
 const champ = 'w-full rounded-lg border border-navy-200 bg-white px-3 py-2.5 text-base text-slate-900';
 
+type Onglet = 'situation' | 'engagements' | 'depenses';
+
 export default function Budget() {
   const { aRole } = useAuth();
   const [annee, setAnnee] = useState(anneeCourante());
   const [lignes, setLignes] = useState<LigneSituation[]>([]);
-  const [onglet, setOnglet] = useState<'situation' | 'engagements'>('situation');
+  const [onglet, setOnglet] = useState<Onglet>('situation');
   const [erreur, setErreur] = useState(false);
 
   const autorise = aRole('ab') || aRole('dg') || aRole('auditeur');
@@ -46,7 +49,7 @@ export default function Budget() {
   const annees = [anneeCourante() - 1, anneeCourante(), anneeCourante() + 1];
 
   const styleOnglet = (actif: boolean) =>
-    `flex-1 rounded-lg px-3 py-2.5 text-sm font-semibold ${
+    `flex-1 rounded-lg px-2 py-2.5 text-sm font-semibold ${
       actif ? 'bg-navy-700 text-white' : 'border border-navy-300 bg-white text-navy-700'
     }`;
 
@@ -55,7 +58,9 @@ export default function Budget() {
       <section className="rounded-2xl bg-brand-gradient p-5 text-white shadow-card sm:p-6">
         <p className="text-xs font-semibold uppercase tracking-wide text-gold-400">Administrateur du budget</p>
         <h1 className="mt-1 text-2xl font-bold text-white">Budget et engagements</h1>
-        <p className="mt-1 text-sm text-navy-100">Lignes budgétaires, crédits disponibles et engagements de dépenses.</p>
+        <p className="mt-1 text-sm text-navy-100">
+          Lignes budgétaires, engagements, dépenses et justificatifs.
+        </p>
       </section>
 
       <label className="block text-sm text-slate-600">
@@ -78,13 +83,18 @@ export default function Budget() {
         <button type="button" onClick={() => setOnglet('engagements')} className={styleOnglet(onglet === 'engagements')}>
           Engagements
         </button>
+        <button type="button" onClick={() => setOnglet('depenses')} className={styleOnglet(onglet === 'depenses')}>
+          Dépenses
+        </button>
       </div>
 
-      {onglet === 'situation' ? (
+      {onglet === 'situation' && (
         <SituationBudget annee={annee} lignes={lignes} peutGerer={peutGerer} onChange={charger} />
-      ) : (
+      )}
+      {onglet === 'engagements' && (
         <EngagementsBudget lignes={lignes} peutProposer={peutGerer} peutDecider={peutDecider} onChange={charger} />
       )}
+      {onglet === 'depenses' && <DepensesBudget annee={annee} peutPayer={peutGerer} />}
     </div>
   );
-      }
+}
