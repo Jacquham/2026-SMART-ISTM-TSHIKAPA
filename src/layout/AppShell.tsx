@@ -13,11 +13,14 @@ const LOGO = `${import.meta.env.BASE_URL}icon-512.png`;
 // - téléphone : barre supérieure et menu coulissant.
 export default function AppShell({ children }: { children: ReactNode }) {
   const [open, setOpen] = useState(false);
-  const { profil, session, signOut, aRole } = useAuth();
+  const { profil, session, signOut, aRole, roles } = useAuth();
   const { total } = useNotifications();
 
   const nomAffiche =
     [profil?.prenom, profil?.nom].filter(Boolean).join(' ') || session?.user.email || '';
+
+  // Un compte qui n'a que le rôle « lecteur » ne voit que la bibliothèque.
+  const estLecteurSeul = roles.length > 0 && roles.every((r) => r === 'lecteur');
 
   const voitCommission =
     aRole('admin_central') ||
@@ -69,7 +72,32 @@ export default function AppShell({ children }: { children: ReactNode }) {
     <span className="ml-2 rounded-full bg-red-600 px-2 py-0.5 text-xs font-bold text-white">{total}</span>
   ) : null;
 
-  const nav = (
+  const lienBibliotheque = (
+    <NavLink
+      to="/bibliotheque"
+      onClick={() => setOpen(false)}
+      className={classeLien('bg-navy-700 text-white', 'bg-sky-50 text-sky-600 hover:bg-sky-100')}
+    >
+      Bibliothèque virtuelle
+    </NavLink>
+  );
+
+  const blocSession = session && (
+    <div className="mt-4 border-t border-slate-200 pt-4">
+      <p className="px-3 text-xs text-slate-500">Connecté :</p>
+      <p className="px-3 pb-3 text-sm font-semibold text-navy-800">{nomAffiche}</p>
+      <button type="button" onClick={signOut} className="btn-secondary w-full">
+        Se déconnecter
+      </button>
+    </div>
+  );
+
+  const nav = estLecteurSeul ? (
+    <nav className="flex flex-col gap-1 p-3" aria-label="Bibliothèque">
+      {lienBibliotheque}
+      {blocSession}
+    </nav>
+  ) : (
     <nav className="flex flex-col gap-1 p-3" aria-label="Espaces de travail">
       <NavLink
         to="/"
@@ -120,13 +148,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
           Recherche scientifique
         </NavLink>
       )}
-      <NavLink
-        to="/bibliotheque"
-        onClick={() => setOpen(false)}
-        className={classeLien('bg-navy-700 text-white', 'bg-sky-50 text-sky-600 hover:bg-sky-100')}
-      >
-        Bibliothèque virtuelle
-      </NavLink>
+      {lienBibliotheque}
       {voitPersonnel && (
         <NavLink
           to="/personnel"
@@ -246,15 +268,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
           Réinitialiser un mot de passe
         </NavLink>
       )}
-      {session && (
-        <div className="mt-4 border-t border-slate-200 pt-4">
-          <p className="px-3 text-xs text-slate-500">Connecté :</p>
-          <p className="px-3 pb-3 text-sm font-semibold text-navy-800">{nomAffiche}</p>
-          <button type="button" onClick={signOut} className="btn-secondary w-full">
-            Se déconnecter
-          </button>
-        </div>
-      )}
+      {blocSession}
     </nav>
   );
 
@@ -262,7 +276,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
     <div className="min-h-screen md:flex">
       {/* Menu latéral (ordinateur, tablette) */}
       <aside className="hidden w-64 shrink-0 border-r border-slate-200 bg-white md:block">
-        <Link to="/" className="flex items-center gap-3 border-b border-slate-200 p-4">
+        <Link to={estLecteurSeul ? '/bibliotheque' : '/'} className="flex items-center gap-3 border-b border-slate-200 p-4">
           <img src={LOGO} alt="" className="h-10 w-auto" />
           <span className="text-sm font-bold leading-tight text-navy-700">SMART-ISTM-T'PA</span>
         </Link>
@@ -272,7 +286,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
       <div className="flex min-w-0 flex-1 flex-col">
         {/* Barre supérieure (téléphone) */}
         <header className="safe-top sticky top-0 z-20 flex items-center justify-between border-b border-slate-200 bg-white px-4 py-3 md:hidden">
-          <Link to="/" className="flex items-center gap-2">
+          <Link to={estLecteurSeul ? '/bibliotheque' : '/'} className="flex items-center gap-2">
             <img src={LOGO} alt="" className="h-8 w-auto" />
             <span className="text-sm font-bold text-navy-700">SMART-ISTM-T'PA</span>
           </Link>
@@ -284,7 +298,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
             aria-controls="menu-mobile"
           >
             {open ? 'Fermer' : 'Menu'}
-            {total > 0 && !open && (
+            {total > 0 && !open && !estLecteurSeul && (
               <span className="ml-2 rounded-full bg-red-600 px-2 py-0.5 text-xs font-bold text-white">{total}</span>
             )}
           </button>
@@ -309,4 +323,4 @@ export default function AppShell({ children }: { children: ReactNode }) {
       </div>
     </div>
   );
-          }
+      }
