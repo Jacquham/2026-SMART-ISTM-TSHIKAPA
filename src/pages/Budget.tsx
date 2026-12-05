@@ -3,12 +3,20 @@ import { supabase } from '../lib/supabase';
 import { useAuth } from '../lib/auth';
 import DepensesBudget from '../components/budget/DepensesBudget';
 import EngagementsBudget from '../components/budget/EngagementsBudget';
+import RapportFinancier from '../components/budget/RapportFinancier';
 import SituationBudget from '../components/budget/SituationBudget';
 import { anneeCourante, type LigneSituation } from '../components/budget/types';
 
 const champ = 'w-full rounded-lg border border-navy-200 bg-white px-3 py-2.5 text-base text-slate-900';
 
-type Onglet = 'situation' | 'engagements' | 'depenses';
+type Onglet = 'situation' | 'engagements' | 'depenses' | 'rapport';
+
+const ONGLETS: { id: Onglet; libelle: string }[] = [
+  { id: 'situation', libelle: 'Situation' },
+  { id: 'engagements', libelle: 'Engagements' },
+  { id: 'depenses', libelle: 'Dépenses' },
+  { id: 'rapport', libelle: 'Rapport' },
+];
 
 export default function Budget() {
   const { aRole } = useAuth();
@@ -49,7 +57,7 @@ export default function Budget() {
   const annees = [anneeCourante() - 1, anneeCourante(), anneeCourante() + 1];
 
   const styleOnglet = (actif: boolean) =>
-    `flex-1 rounded-lg px-2 py-2.5 text-sm font-semibold ${
+    `rounded-lg px-2 py-2.5 text-sm font-semibold ${
       actif ? 'bg-navy-700 text-white' : 'border border-navy-300 bg-white text-navy-700'
     }`;
 
@@ -59,7 +67,7 @@ export default function Budget() {
         <p className="text-xs font-semibold uppercase tracking-wide text-gold-400">Administrateur du budget</p>
         <h1 className="mt-1 text-2xl font-bold text-white">Budget et engagements</h1>
         <p className="mt-1 text-sm text-navy-100">
-          Lignes budgétaires, engagements, dépenses et justificatifs.
+          Lignes budgétaires, engagements, dépenses, justificatifs et rapport financier.
         </p>
       </section>
 
@@ -76,16 +84,12 @@ export default function Budget() {
 
       {erreur && <p className="text-sm text-red-700">Situation indisponible : vérifiez vos droits.</p>}
 
-      <div className="flex gap-2">
-        <button type="button" onClick={() => setOnglet('situation')} className={styleOnglet(onglet === 'situation')}>
-          Situation
-        </button>
-        <button type="button" onClick={() => setOnglet('engagements')} className={styleOnglet(onglet === 'engagements')}>
-          Engagements
-        </button>
-        <button type="button" onClick={() => setOnglet('depenses')} className={styleOnglet(onglet === 'depenses')}>
-          Dépenses
-        </button>
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+        {ONGLETS.map((o) => (
+          <button key={o.id} type="button" onClick={() => setOnglet(o.id)} className={styleOnglet(onglet === o.id)}>
+            {o.libelle}
+          </button>
+        ))}
       </div>
 
       {onglet === 'situation' && (
@@ -95,6 +99,7 @@ export default function Budget() {
         <EngagementsBudget lignes={lignes} peutProposer={peutGerer} peutDecider={peutDecider} onChange={charger} />
       )}
       {onglet === 'depenses' && <DepensesBudget annee={annee} peutPayer={peutGerer} />}
+      {onglet === 'rapport' && <RapportFinancier annee={annee} />}
     </div>
   );
 }
