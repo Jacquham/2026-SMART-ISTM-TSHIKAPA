@@ -28,6 +28,7 @@ const LIENS: Record<string, { to: string; texte: string }> = {
   'BUD-04': { to: '/personnel', texte: 'Ouvrir la paie du personnel' },
   'BUD-01': { to: '/budget', texte: 'Ouvrir le budget et les engagements' },
   'BUD-03': { to: '/budget', texte: 'Ouvrir les dépenses et justificatifs' },
+  'BUD-05': { to: '/budget', texte: 'Ouvrir les rapports financiers' },
 };
 export default function EspacePage() {
   const { id } = useParams();
