@@ -22,13 +22,15 @@ const LIENS: Record<string, { to: string; texte: string }> = {
   'ACA-09': { to: '/notes', texte: 'Ouvrir les notes de cours' },
   'REC-01': { to: '/recherche', texte: 'Ouvrir la recherche scientifique' },
   'ADM-01': { to: '/personnel', texte: 'Ouvrir le personnel administratif' },
-  'BUD-02': { to: '/finances', texte: 'Ouvrir les finances des étudiants' },
-  'SEC-01': { to: '/comptes', texte: 'Ouvrir les comptes' },
-  'DOC-02': { to: '/courrier', texte: 'Ouvrir le courrier' },
-  'BUD-04': { to: '/personnel', texte: 'Ouvrir la paie du personnel' },
   'BUD-01': { to: '/budget', texte: 'Ouvrir le budget et les engagements' },
+  'BUD-02': { to: '/finances', texte: 'Ouvrir les finances des étudiants' },
   'BUD-03': { to: '/budget', texte: 'Ouvrir les dépenses et justificatifs' },
+  'BUD-04': { to: '/personnel', texte: 'Ouvrir la paie du personnel' },
   'BUD-05': { to: '/budget', texte: 'Ouvrir les rapports financiers' },
+  'BIB-01': { to: '/bibliotheque', texte: 'Ouvrir la bibliothèque virtuelle' },
+  'BIB-02': { to: '/bibliotheque', texte: 'Ouvrir la bibliothèque virtuelle' },
+  'DOC-02': { to: '/courrier', texte: 'Ouvrir le courrier' },
+  'SEC-01': { to: '/comptes', texte: 'Ouvrir les comptes' },
 };
 export default function EspacePage() {
   const { id } = useParams();
