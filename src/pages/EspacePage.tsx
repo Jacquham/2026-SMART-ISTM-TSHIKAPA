@@ -22,6 +22,7 @@ const LIENS: Record<string, { to: string; texte: string }> = {
   'ACA-09': { to: '/notes', texte: 'Ouvrir les notes de cours' },
   'REC-01': { to: '/recherche', texte: 'Ouvrir la recherche scientifique' },
   'ADM-01': { to: '/personnel', texte: 'Ouvrir le personnel administratif' },
+  'ADM-02': { to: '/patrimoine', texte: 'Ouvrir le patrimoine et les infrastructures' },
   'BUD-01': { to: '/budget', texte: 'Ouvrir le budget et les engagements' },
   'BUD-02': { to: '/finances', texte: 'Ouvrir les finances des étudiants' },
   'BUD-03': { to: '/budget', texte: 'Ouvrir les dépenses et justificatifs' },
