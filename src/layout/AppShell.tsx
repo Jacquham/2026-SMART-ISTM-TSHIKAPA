@@ -32,7 +32,8 @@ export default function AppShell({ children }: { children: ReactNode }) {
     aRole('admin_central') || aRole('sgac') || aRole('dg') || aRole('chef_section');
 
   const voitRapports = aRole('sgac') || aRole('dg');
-    const voitCourrier =
+
+  const voitCourrier =
     aRole('sgad') || aRole('dg') || aRole('auditeur') || aRole('sgac') || aRole('sgr') || aRole('ab');
 
   const voitRecherche =
@@ -52,6 +53,9 @@ export default function AppShell({ children }: { children: ReactNode }) {
 
   const voitFinances =
     aRole('dg') || aRole('ab') || aRole('caissier') || aRole('auditeur') || aRole('admin_central');
+
+  // Budget et engagements : administrateur du budget, DG et auditeur.
+  const voitBudget = aRole('ab') || aRole('dg') || aRole('auditeur');
 
   // Personnel administratif : l'administrateur technique n'y a pas accès (données sensibles).
   const voitPersonnel =
@@ -125,13 +129,22 @@ export default function AppShell({ children }: { children: ReactNode }) {
           Personnel administratif
         </NavLink>
       )}
-            {voitCourrier && (
+      {voitCourrier && (
         <NavLink
           to="/courrier"
           onClick={() => setOpen(false)}
           className={classeLien('bg-navy-700 text-white', 'bg-sky-50 text-sky-600 hover:bg-sky-100')}
         >
           Courrier et archives
+        </NavLink>
+      )}
+      {voitBudget && (
+        <NavLink
+          to="/budget"
+          onClick={() => setOpen(false)}
+          className={classeLien('bg-navy-700 text-white', 'bg-green-50 text-green-700 hover:bg-green-100')}
+        >
+          Budget et engagements
         </NavLink>
       )}
       {voitFinances && (
