@@ -5,6 +5,7 @@ import DossierPersonnel from '../components/personnel/DossierPersonnel';
 import FormulairePersonnel from '../components/personnel/FormulairePersonnel';
 import ListePersonnel from '../components/personnel/ListePersonnel';
 import PaiePersonnel from '../components/personnel/PaiePersonnel';
+import StatsParService from '../components/personnel/StatsParService';
 import StatsPersonnel from '../components/personnel/StatsPersonnel';
 import { COLONNES_PERSONNEL, type Personnel } from '../components/personnel/types';
 
@@ -14,6 +15,7 @@ export default function PersonnelAdmin() {
   const [choisiId, setChoisiId] = useState<string | null>(null);
   const [nouveau, setNouveau] = useState(false);
   const [paie, setPaie] = useState(false);
+  const [parService, setParService] = useState(false);
   const [version, setVersion] = useState(0);
 
   const autorise = aRole('sgad') || aRole('gest_rh') || aRole('dg') || aRole('auditeur');
@@ -53,6 +55,21 @@ export default function PersonnelAdmin() {
       </section>
 
       <StatsPersonnel version={version} />
+
+      <div>
+        <button
+          type="button"
+          onClick={() => setParService(!parService)}
+          className="w-full rounded-lg border border-navy-300 bg-white px-4 py-3 text-base font-semibold text-navy-700"
+        >
+          {parService ? 'Masquer les statistiques par service' : 'Statistiques par service'}
+        </button>
+        {parService && (
+          <div className="mt-3">
+            <StatsParService version={version} />
+          </div>
+        )}
+      </div>
 
       {choisi && (
         <DossierPersonnel
@@ -102,4 +119,4 @@ export default function PersonnelAdmin() {
       />
     </div>
   );
-}
+          }
