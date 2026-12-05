@@ -12,10 +12,19 @@ const badge: Record<string, string> = {
 // Modules déjà réalisés : code du module -> page et texte du bouton.
 // Pour relier un autre module, ajoutez une ligne ici.
 const LIENS: Record<string, { to: string; texte: string }> = {
-  'ACA-04': { to: '/sections-departements', texte: 'Ouvrir la gestion des sections' },
+  'DG-01': { to: '/direction', texte: 'Ouvrir la Direction générale' },
+  'DG-02': { to: '/direction', texte: 'Ouvrir les décisions' },
+  'ACA-02': { to: '/enseignants', texte: 'Ouvrir les enseignants' },
+  'ACA-03': { to: '/cours', texte: 'Ouvrir les cours et charges horaires' },
+  'ACA-04': { to: '/sections', texte: 'Ouvrir la gestion des sections' },
+  'ACA-06': { to: '/etudiants', texte: 'Ouvrir les dossiers étudiants' },
+  'ACA-07': { to: '/commission', texte: "Ouvrir la commission d'inscription" },
+  'ACA-09': { to: '/notes', texte: 'Ouvrir les notes de cours' },
+  'REC-01': { to: '/recherche', texte: 'Ouvrir la recherche scientifique' },
   'ADM-01': { to: '/personnel', texte: 'Ouvrir le personnel administratif' },
+  'BUD-02': { to: '/finances', texte: 'Ouvrir les finances des étudiants' },
+  'SEC-01': { to: '/comptes', texte: 'Ouvrir les comptes' },
 };
-
 export default function EspacePage() {
   const { id } = useParams();
   const espace = findEspace(id);
