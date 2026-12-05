@@ -23,6 +23,7 @@ const LIENS: Record<string, { to: string; texte: string }> = {
   'REC-01': { to: '/recherche', texte: 'Ouvrir la recherche scientifique' },
   'ADM-01': { to: '/personnel', texte: 'Ouvrir le personnel administratif' },
   'ADM-02': { to: '/patrimoine', texte: 'Ouvrir le patrimoine et les infrastructures' },
+  'ADM-03': { to: '/laboratoires', texte: 'Ouvrir les laboratoires et équipements' },
   'BUD-01': { to: '/budget', texte: 'Ouvrir le budget et les engagements' },
   'BUD-02': { to: '/finances', texte: 'Ouvrir les finances des étudiants' },
   'BUD-03': { to: '/budget', texte: 'Ouvrir les dépenses et justificatifs' },
