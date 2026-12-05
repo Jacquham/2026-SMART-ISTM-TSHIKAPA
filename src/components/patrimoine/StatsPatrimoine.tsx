@@ -53,4 +53,4 @@ export default function StatsPatrimoine({ version }: { version: number }) {
       )}
     </div>
   );
-      }
+}
