@@ -74,6 +74,10 @@ export default function AppShell({ children }: { children: ReactNode }) {
   // Achats et stocks : le SGAD gère, l'AB valide, le DG et l'auditeur consultent.
   const voitAchats = aRole('sgad') || aRole('ab') || aRole('dg') || aRole('auditeur');
 
+  // Réunions et comptes rendus : le SGAD gère, le DG, le SGAC, le SGR, l'AB et l'auditeur consultent.
+  const voitReunions =
+    aRole('sgad') || aRole('dg') || aRole('sgac') || aRole('sgr') || aRole('ab') || aRole('auditeur');
+
   const classeLien = (couleurActive: string, couleurRepos: string) =>
     ({ isActive }: { isActive: boolean }) =>
       `mt-2 flex items-center justify-between rounded-lg px-3 py-2 text-sm font-semibold ${isActive ? couleurActive : couleurRepos}`;
@@ -193,6 +197,15 @@ export default function AppShell({ children }: { children: ReactNode }) {
           className={classeLien('bg-navy-700 text-white', 'bg-gold-100 text-navy-900 hover:bg-gold-400')}
         >
           Achats et stocks
+        </NavLink>
+      )}
+      {voitReunions && (
+        <NavLink
+          to="/reunions"
+          onClick={() => setOpen(false)}
+          className={classeLien('bg-navy-700 text-white', 'bg-green-50 text-green-700 hover:bg-green-100')}
+        >
+          Réunions et comptes rendus
         </NavLink>
       )}
       {voitCourrier && (
@@ -360,4 +373,4 @@ export default function AppShell({ children }: { children: ReactNode }) {
       </div>
     </div>
   );
-                               }
+    }
