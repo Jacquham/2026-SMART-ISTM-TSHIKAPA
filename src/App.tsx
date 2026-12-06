@@ -25,6 +25,7 @@ import Bibliotheque from './pages/Bibliotheque';
 import Patrimoine from './pages/Patrimoine';
 import Laboratoires from './pages/Laboratoires';
 import Achats from './pages/Achats';
+import Reunions from './pages/Reunions';
 import { useAuth } from './lib/auth';
 import { isSupabaseConfigured } from './lib/supabase';
 
@@ -90,6 +91,7 @@ export default function App() {
         <Route path="/patrimoine" element={<Patrimoine />} />
         <Route path="/laboratoires" element={<Laboratoires />} />
         <Route path="/achats" element={<Achats />} />
+        <Route path="/reunions" element={<Reunions />} />
         <Route path="*" element={<NotFound />} />
       </Routes>
     </AppShell>
