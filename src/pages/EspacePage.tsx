@@ -26,6 +26,7 @@ const LIENS: Record<string, { to: string; texte: string }> = {
   'ADM-03': { to: '/laboratoires', texte: 'Ouvrir les laboratoires et équipements' },
   'ADM-04': { to: '/achats', texte: 'Ouvrir les achats et approvisionnement' },
   'ADM-05': { to: '/achats', texte: 'Ouvrir les stocks' },
+  'ADM-06': { to: '/reunions', texte: 'Ouvrir les réunions et comptes rendus' },
   'BUD-01': { to: '/budget', texte: 'Ouvrir le budget et les engagements' },
   'BUD-02': { to: '/finances', texte: 'Ouvrir les finances des étudiants' },
   'BUD-03': { to: '/budget', texte: 'Ouvrir les dépenses et justificatifs' },
