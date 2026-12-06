@@ -71,6 +71,9 @@ export default function AppShell({ children }: { children: ReactNode }) {
   const voitLabos =
     aRole('sgad') || aRole('dg') || aRole('sgac') || aRole('chef_section') || aRole('auditeur');
 
+  // Achats et stocks : le SGAD gère, l'AB valide, le DG et l'auditeur consultent.
+  const voitAchats = aRole('sgad') || aRole('ab') || aRole('dg') || aRole('auditeur');
+
   const classeLien = (couleurActive: string, couleurRepos: string) =>
     ({ isActive }: { isActive: boolean }) =>
       `mt-2 flex items-center justify-between rounded-lg px-3 py-2 text-sm font-semibold ${isActive ? couleurActive : couleurRepos}`;
@@ -181,6 +184,15 @@ export default function AppShell({ children }: { children: ReactNode }) {
           className={classeLien('bg-navy-700 text-white', 'bg-sky-50 text-sky-600 hover:bg-sky-100')}
         >
           Laboratoires et équipements
+        </NavLink>
+      )}
+      {voitAchats && (
+        <NavLink
+          to="/achats"
+          onClick={() => setOpen(false)}
+          className={classeLien('bg-navy-700 text-white', 'bg-gold-100 text-navy-900 hover:bg-gold-400')}
+        >
+          Achats et stocks
         </NavLink>
       )}
       {voitCourrier && (
@@ -348,4 +360,4 @@ export default function AppShell({ children }: { children: ReactNode }) {
       </div>
     </div>
   );
-}
+                               }
