@@ -34,6 +34,7 @@ const LIENS: Record<string, { to: string; texte: string }> = {
   'BUD-05': { to: '/budget', texte: 'Ouvrir les rapports financiers' },
   'BIB-01': { to: '/bibliotheque', texte: 'Ouvrir la bibliothèque virtuelle' },
   'BIB-02': { to: '/bibliotheque', texte: 'Ouvrir la bibliothèque virtuelle' },
+  'COM-01': { to: '/communication', texte: 'Ouvrir les communications' },
   'DOC-02': { to: '/courrier', texte: 'Ouvrir le courrier' },
   'SEC-01': { to: '/comptes', texte: 'Ouvrir les comptes' },
 };
