@@ -78,6 +78,9 @@ export default function AppShell({ children }: { children: ReactNode }) {
   const voitReunions =
     aRole('sgad') || aRole('dg') || aRole('sgac') || aRole('sgr') || aRole('ab') || aRole('auditeur');
 
+  // Communication : tout le personnel lit ; la cellule communication rédige et le DG valide.
+  const voitCommunication = roles.some((r) => r !== 'lecteur');
+
   const classeLien = (couleurActive: string, couleurRepos: string) =>
     ({ isActive }: { isActive: boolean }) =>
       `mt-2 flex items-center justify-between rounded-lg px-3 py-2 text-sm font-semibold ${isActive ? couleurActive : couleurRepos}`;
@@ -142,6 +145,15 @@ export default function AppShell({ children }: { children: ReactNode }) {
           className={classeLien('bg-navy-700 text-white', 'bg-navy-50 text-navy-700 hover:bg-navy-100')}
         >
           Direction générale
+        </NavLink>
+      )}
+      {voitCommunication && (
+        <NavLink
+          to="/communication"
+          onClick={() => setOpen(false)}
+          className={classeLien('bg-navy-700 text-white', 'bg-gold-100 text-navy-900 hover:bg-gold-400')}
+        >
+          Communication
         </NavLink>
       )}
       {voitNotes && (
