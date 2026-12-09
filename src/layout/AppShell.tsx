@@ -19,7 +19,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
   const nomAffiche =
     [profil?.prenom, profil?.nom].filter(Boolean).join(' ') || session?.user.email || '';
 
-  // Un compte qui n'a que le rôle « lecteur » ne voit que la bibliothèque.
+  // Un compte qui n'a que le rôle « lecteur » ne voit que la bibliothèque et les programmes.
   const estLecteurSeul = roles.length > 0 && roles.every((r) => r === 'lecteur');
 
   const voitCommission =
@@ -81,6 +81,16 @@ export default function AppShell({ children }: { children: ReactNode }) {
   // Communication : tout le personnel lit ; la cellule communication rédige et le DG valide.
   const voitCommunication = roles.some((r) => r !== 'lecteur');
 
+  // Programmes LMD : le SGAC gère ; DG, SGR, chefs de section, enseignants, auditeur et lecteurs consultent.
+  const voitProgrammes =
+    aRole('sgac') ||
+    aRole('dg') ||
+    aRole('sgr') ||
+    aRole('chef_section') ||
+    aRole('enseignant') ||
+    aRole('auditeur') ||
+    aRole('lecteur');
+
   const classeLien = (couleurActive: string, couleurRepos: string) =>
     ({ isActive }: { isActive: boolean }) =>
       `mt-2 flex items-center justify-between rounded-lg px-3 py-2 text-sm font-semibold ${isActive ? couleurActive : couleurRepos}`;
@@ -99,6 +109,16 @@ export default function AppShell({ children }: { children: ReactNode }) {
     </NavLink>
   );
 
+  const lienProgrammes = (
+    <NavLink
+      to="/programmes"
+      onClick={() => setOpen(false)}
+      className={classeLien('bg-navy-700 text-white', 'bg-gold-100 text-navy-900 hover:bg-gold-400')}
+    >
+      Programmes LMD
+    </NavLink>
+  );
+
   const blocSession = session && (
     <div className="mt-4 border-t border-slate-200 pt-4">
       <p className="px-3 text-xs text-slate-500">Connecté :</p>
@@ -110,8 +130,9 @@ export default function AppShell({ children }: { children: ReactNode }) {
   );
 
   const nav = estLecteurSeul ? (
-    <nav className="flex flex-col gap-1 p-3" aria-label="Bibliothèque">
+    <nav className="flex flex-col gap-1 p-3" aria-label="Bibliothèque et programmes">
       {lienBibliotheque}
+      {lienProgrammes}
       {blocSession}
     </nav>
   ) : (
@@ -175,6 +196,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
         </NavLink>
       )}
       {lienBibliotheque}
+      {voitProgrammes && lienProgrammes}
       {voitPersonnel && (
         <NavLink
           to="/personnel"
@@ -385,4 +407,4 @@ export default function AppShell({ children }: { children: ReactNode }) {
       </div>
     </div>
   );
-    }
+}
