@@ -27,6 +27,7 @@ import Laboratoires from './pages/Laboratoires';
 import Achats from './pages/Achats';
 import Reunions from './pages/Reunions';
 import Communication from './pages/Communication';
+import Programmes from './pages/Programmes';
 import { useAuth } from './lib/auth';
 import { isSupabaseConfigured } from './lib/supabase';
 
@@ -89,6 +90,7 @@ export default function App() {
         <Route path="/courrier" element={<Courrier />} />
         <Route path="/budget" element={<Budget />} />
         <Route path="/bibliotheque" element={<Bibliotheque />} />
+        <Route path="/programmes" element={<Programmes />} />
         <Route path="/patrimoine" element={<Patrimoine />} />
         <Route path="/laboratoires" element={<Laboratoires />} />
         <Route path="/achats" element={<Achats />} />
@@ -98,4 +100,4 @@ export default function App() {
       </Routes>
     </AppShell>
   );
-}
+  }
