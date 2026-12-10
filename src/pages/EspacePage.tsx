@@ -17,9 +17,11 @@ const LIENS: Record<string, { to: string; texte: string }> = {
   'ACA-02': { to: '/enseignants', texte: 'Ouvrir les enseignants' },
   'ACA-03': { to: '/cours', texte: 'Ouvrir les cours et charges horaires' },
   'ACA-04': { to: '/sections', texte: 'Ouvrir la gestion des sections' },
+  'ACA-05': { to: '/programmes', texte: 'Ouvrir les programmes LMD' },
   'ACA-06': { to: '/etudiants', texte: 'Ouvrir les dossiers étudiants' },
   'ACA-07': { to: '/commission', texte: "Ouvrir la commission d'inscription" },
   'ACA-09': { to: '/notes', texte: 'Ouvrir les notes de cours' },
+  'ACA-10': { to: '/stages', texte: 'Ouvrir les stages cliniques' },
   'REC-01': { to: '/recherche', texte: 'Ouvrir la recherche scientifique' },
   'ADM-01': { to: '/personnel', texte: 'Ouvrir le personnel administratif' },
   'ADM-02': { to: '/patrimoine', texte: 'Ouvrir le patrimoine et les infrastructures' },
@@ -38,6 +40,7 @@ const LIENS: Record<string, { to: string; texte: string }> = {
   'DOC-02': { to: '/courrier', texte: 'Ouvrir le courrier' },
   'SEC-01': { to: '/comptes', texte: 'Ouvrir les comptes' },
 };
+
 export default function EspacePage() {
   const { id } = useParams();
   const espace = findEspace(id);
