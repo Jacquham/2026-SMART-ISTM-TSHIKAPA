@@ -91,6 +91,10 @@ export default function AppShell({ children }: { children: ReactNode }) {
     aRole('auditeur') ||
     aRole('lecteur');
 
+  // Stages cliniques : le responsable des stages gère ; SGAC, DG, chefs de section et auditeur consultent.
+  const voitStages =
+    aRole('resp_stages') || aRole('sgac') || aRole('dg') || aRole('chef_section') || aRole('auditeur');
+
   const classeLien = (couleurActive: string, couleurRepos: string) =>
     ({ isActive }: { isActive: boolean }) =>
       `mt-2 flex items-center justify-between rounded-lg px-3 py-2 text-sm font-semibold ${isActive ? couleurActive : couleurRepos}`;
@@ -197,6 +201,15 @@ export default function AppShell({ children }: { children: ReactNode }) {
       )}
       {lienBibliotheque}
       {voitProgrammes && lienProgrammes}
+      {voitStages && (
+        <NavLink
+          to="/stages"
+          onClick={() => setOpen(false)}
+          className={classeLien('bg-navy-700 text-white', 'bg-green-50 text-green-700 hover:bg-green-100')}
+        >
+          Stages cliniques
+        </NavLink>
+      )}
       {voitPersonnel && (
         <NavLink
           to="/personnel"
