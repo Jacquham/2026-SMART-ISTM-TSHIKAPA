@@ -30,6 +30,7 @@ import Communication from './pages/Communication';
 import Programmes from './pages/Programmes';
 import Stages from './pages/Stages';
 import Memoires from './pages/Memoires';
+import Partenariats from './pages/Partenariats';
 import { useAuth } from './lib/auth';
 import { isSupabaseConfigured } from './lib/supabase';
 
@@ -100,6 +101,7 @@ export default function App() {
         <Route path="/communication" element={<Communication />} />
         <Route path="/stages" element={<Stages />} />
         <Route path="/memoires" element={<Memoires />} />
+        <Route path="/partenariats" element={<Partenariats />} />
         <Route path="*" element={<NotFound />} />
       </Routes>
     </AppShell>
