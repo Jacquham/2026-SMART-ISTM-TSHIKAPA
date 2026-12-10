@@ -40,6 +40,8 @@ const LIENS: Record<string, { to: string; texte: string }> = {
   'BIB-02': { to: '/bibliotheque', texte: 'Ouvrir la bibliothèque virtuelle' },
   'COM-01': { to: '/communication', texte: 'Ouvrir les communications' },
   'DOC-02': { to: '/courrier', texte: 'Ouvrir le courrier' },
+  'DOC-01': { to: '/documents', texte: 'Ouvrir les documents' },
+  'DOC-03': { to: '/documents', texte: 'Ouvrir les archives' },
   'SEC-01': { to: '/comptes', texte: 'Ouvrir les comptes' },
 };
 
