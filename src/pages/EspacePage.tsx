@@ -14,6 +14,7 @@ const badge: Record<string, string> = {
 const LIENS: Record<string, { to: string; texte: string }> = {
   'DG-01': { to: '/direction', texte: 'Ouvrir la Direction générale' },
   'DG-02': { to: '/direction', texte: 'Ouvrir les décisions' },
+  'DG-04': { to: '/partenariats', texte: 'Ouvrir les partenariats et conventions' },
   'ACA-02': { to: '/enseignants', texte: 'Ouvrir les enseignants' },
   'ACA-03': { to: '/cours', texte: 'Ouvrir les cours et charges horaires' },
   'ACA-04': { to: '/sections', texte: 'Ouvrir la gestion des sections' },
