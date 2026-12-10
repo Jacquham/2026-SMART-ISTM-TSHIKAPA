@@ -118,6 +118,8 @@ export default function AppShell({ children }: { children: ReactNode }) {
 
   const classeLien = (couleurActive: string, couleurRepos: string) =>
     ({ isActive }: { isActive: boolean }) =>
+        // Documents et archives : tout le personnel lit selon la confidentialité ; le SGAD gère ; le DG autorise les destructions.
+  const voitDocuments = roles.some((r) => r !== 'lecteur');
       `mt-2 flex items-center justify-between rounded-lg px-3 py-2 text-sm font-semibold ${isActive ? couleurActive : couleurRepos}`;
 
   const pastille = total > 0 ? (
@@ -256,6 +258,15 @@ export default function AppShell({ children }: { children: ReactNode }) {
           className={classeLien('bg-navy-700 text-white', 'bg-green-50 text-green-700 hover:bg-green-100')}
         >
           Partenariats et conventions
+        </NavLink>
+      )}
+            {voitDocuments && (
+        <NavLink
+          to="/documents"
+          onClick={() => setOpen(false)}
+          className={classeLien('bg-navy-700 text-white', 'bg-gold-100 text-navy-900 hover:bg-gold-400')}
+        >
+          Documents et archives
         </NavLink>
       )}
 
