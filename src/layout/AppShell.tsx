@@ -67,21 +67,21 @@ export default function AppShell({ children }: { children: ReactNode }) {
   // Patrimoine et infrastructures : le SGAD gère, le DG, l'AB et l'auditeur consultent.
   const voitPatrimoine = aRole('sgad') || aRole('dg') || aRole('ab') || aRole('auditeur');
 
-  // Laboratoires et équipements : le SGAD gère, le DG, le SGAC, les chefs de section et l'auditeur consultent.
+  // Laboratoires et équipements.
   const voitLabos =
     aRole('sgad') || aRole('dg') || aRole('sgac') || aRole('chef_section') || aRole('auditeur');
 
-  // Achats et stocks : le SGAD gère, l'AB valide, le DG et l'auditeur consultent.
+  // Achats et stocks.
   const voitAchats = aRole('sgad') || aRole('ab') || aRole('dg') || aRole('auditeur');
 
-  // Réunions et comptes rendus : le SGAD gère, le DG, le SGAC, le SGR, l'AB et l'auditeur consultent.
+  // Réunions et comptes rendus.
   const voitReunions =
     aRole('sgad') || aRole('dg') || aRole('sgac') || aRole('sgr') || aRole('ab') || aRole('auditeur');
 
   // Communication : tout le personnel lit ; la cellule communication rédige et le DG valide.
   const voitCommunication = roles.some((r) => r !== 'lecteur');
 
-  // Programmes LMD : le SGAC gère ; DG, SGR, chefs de section, enseignants, auditeur et lecteurs consultent.
+  // Programmes LMD.
   const voitProgrammes =
     aRole('sgac') ||
     aRole('dg') ||
@@ -91,12 +91,30 @@ export default function AppShell({ children }: { children: ReactNode }) {
     aRole('auditeur') ||
     aRole('lecteur');
 
-  // Stages cliniques : le responsable des stages gère ; SGAC, DG, chefs de section et auditeur consultent.
-    // TFC, mémoires et soutenances : le SGR gère ; SGAC, DG, chefs de section, enseignants (directeurs) et auditeur consultent.
+  // TFC, mémoires et soutenances.
   const voitMemoires =
-    aRole('sgr') || aRole('sgac') || aRole('dg') || aRole('chef_section') || aRole('enseignant') || aRole('auditeur');
+    aRole('sgr') ||
+    aRole('sgac') ||
+    aRole('dg') ||
+    aRole('chef_section') ||
+    aRole('enseignant') ||
+    aRole('auditeur');
+
+  // Stages cliniques.
   const voitStages =
-    aRole('resp_stages') || aRole('sgac') || aRole('dg') || aRole('chef_section') || aRole('auditeur');
+    aRole('resp_stages') ||
+    aRole('sgac') ||
+    aRole('dg') ||
+    aRole('chef_section') ||
+    aRole('auditeur');
+
+  // Partenariats et conventions.
+  // Correction de l'erreur TS2304 : déclaration de voitPartenariats.
+  const voitPartenariats =
+    aRole('admin_central') ||
+    aRole('dg') ||
+    aRole('sgad') ||
+    aRole('sgac');
 
   const classeLien = (couleurActive: string, couleurRepos: string) =>
     ({ isActive }: { isActive: boolean }) =>
@@ -154,6 +172,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
       >
         Tableau de bord général
       </NavLink>
+
       {espaces.map((e) => (
         <NavLink
           key={e.id}
@@ -166,6 +185,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
           {e.nom}
         </NavLink>
       ))}
+
       {voitDirection && (
         <NavLink
           to="/direction"
@@ -175,6 +195,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
           Direction générale
         </NavLink>
       )}
+
       {voitCommunication && (
         <NavLink
           to="/communication"
@@ -184,6 +205,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
           Communication
         </NavLink>
       )}
+
       {voitNotes && (
         <NavLink
           to="/notes"
@@ -193,6 +215,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
           Notes de cours
         </NavLink>
       )}
+
       {voitRecherche && (
         <NavLink
           to="/recherche"
@@ -202,8 +225,10 @@ export default function AppShell({ children }: { children: ReactNode }) {
           Recherche scientifique
         </NavLink>
       )}
+
       {lienBibliotheque}
       {voitProgrammes && lienProgrammes}
+
       {voitStages && (
         <NavLink
           to="/stages"
@@ -213,7 +238,8 @@ export default function AppShell({ children }: { children: ReactNode }) {
           Stages cliniques
         </NavLink>
       )}
-            {voitMemoires && (
+
+      {voitMemoires && (
         <NavLink
           to="/memoires"
           onClick={() => setOpen(false)}
@@ -222,7 +248,8 @@ export default function AppShell({ children }: { children: ReactNode }) {
           TFC, mémoires et soutenances
         </NavLink>
       )}
-            {voitPartenariats && (
+
+      {voitPartenariats && (
         <NavLink
           to="/partenariats"
           onClick={() => setOpen(false)}
@@ -231,6 +258,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
           Partenariats et conventions
         </NavLink>
       )}
+
       {voitPersonnel && (
         <NavLink
           to="/personnel"
@@ -240,6 +268,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
           Personnel administratif
         </NavLink>
       )}
+
       {voitPatrimoine && (
         <NavLink
           to="/patrimoine"
@@ -249,6 +278,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
           Patrimoine et infrastructures
         </NavLink>
       )}
+
       {voitLabos && (
         <NavLink
           to="/laboratoires"
@@ -258,6 +288,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
           Laboratoires et équipements
         </NavLink>
       )}
+
       {voitAchats && (
         <NavLink
           to="/achats"
@@ -267,6 +298,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
           Achats et stocks
         </NavLink>
       )}
+
       {voitReunions && (
         <NavLink
           to="/reunions"
@@ -276,6 +308,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
           Réunions et comptes rendus
         </NavLink>
       )}
+
       {voitCourrier && (
         <NavLink
           to="/courrier"
@@ -285,6 +318,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
           Courrier et archives
         </NavLink>
       )}
+
       {voitBudget && (
         <NavLink
           to="/budget"
@@ -294,6 +328,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
           Budget et engagements
         </NavLink>
       )}
+
       {voitFinances && (
         <NavLink
           to="/finances"
@@ -303,6 +338,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
           Finances des étudiants
         </NavLink>
       )}
+
       {aRole('chef_section') && (
         <NavLink
           to="/ma-section"
@@ -313,6 +349,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
           {pastille}
         </NavLink>
       )}
+
       {voitRapports && (
         <NavLink
           to="/rapports"
@@ -323,6 +360,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
           {pastille}
         </NavLink>
       )}
+
       {voitSections && (
         <NavLink
           to="/sections"
@@ -332,6 +370,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
           Sections et départements
         </NavLink>
       )}
+
       {voitEnseignants && (
         <NavLink
           to="/enseignants"
@@ -341,6 +380,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
           Enseignants
         </NavLink>
       )}
+
       {voitEnseignants && (
         <NavLink
           to="/cours"
@@ -350,6 +390,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
           Cours et charges horaires
         </NavLink>
       )}
+
       {voitCommission && (
         <NavLink
           to="/etudiants"
@@ -359,6 +400,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
           Dossiers étudiants
         </NavLink>
       )}
+
       {voitCommission && (
         <NavLink
           to="/commission"
@@ -368,6 +410,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
           Commission d'inscription
         </NavLink>
       )}
+
       {aRole('admin_central') && (
         <NavLink
           to="/comptes"
@@ -377,6 +420,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
           Comptes (administrateur)
         </NavLink>
       )}
+
       {aRole('admin_central') && (
         <NavLink
           to="/reinitialiser-mdp"
@@ -386,6 +430,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
           Réinitialiser un mot de passe
         </NavLink>
       )}
+
       {blocSession}
     </nav>
   );
@@ -394,20 +439,32 @@ export default function AppShell({ children }: { children: ReactNode }) {
     <div className="min-h-screen md:flex">
       {/* Menu latéral (ordinateur, tablette) */}
       <aside className="hidden w-64 shrink-0 border-r border-slate-200 bg-white md:block">
-        <Link to={estLecteurSeul ? '/bibliotheque' : '/'} className="flex items-center gap-3 border-b border-slate-200 p-4">
+        <Link
+          to={estLecteurSeul ? '/bibliotheque' : '/'}
+          className="flex items-center gap-3 border-b border-slate-200 p-4"
+        >
           <img src={LOGO} alt="" className="h-10 w-auto" />
-          <span className="text-sm font-bold leading-tight text-navy-700">SMART-ISTM-T'PA</span>
+          <span className="text-sm font-bold leading-tight text-navy-700">
+            SMART-ISTM-T'PA
+          </span>
         </Link>
+
         <div className="max-h-[calc(100vh-5rem)] overflow-y-auto">{nav}</div>
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">
         {/* Barre supérieure (téléphone) */}
         <header className="safe-top sticky top-0 z-20 flex items-center justify-between border-b border-slate-200 bg-white px-4 py-3 md:hidden">
-          <Link to={estLecteurSeul ? '/bibliotheque' : '/'} className="flex items-center gap-2">
+          <Link
+            to={estLecteurSeul ? '/bibliotheque' : '/'}
+            className="flex items-center gap-2"
+          >
             <img src={LOGO} alt="" className="h-8 w-auto" />
-            <span className="text-sm font-bold text-navy-700">SMART-ISTM-T'PA</span>
+            <span className="text-sm font-bold text-navy-700">
+              SMART-ISTM-T'PA
+            </span>
           </Link>
+
           <button
             type="button"
             onClick={() => setOpen((v) => !v)}
@@ -416,24 +473,34 @@ export default function AppShell({ children }: { children: ReactNode }) {
             aria-controls="menu-mobile"
           >
             {open ? 'Fermer' : 'Menu'}
+
             {total > 0 && !open && !estLecteurSeul && (
-              <span className="ml-2 rounded-full bg-red-600 px-2 py-0.5 text-xs font-bold text-white">{total}</span>
+              <span className="ml-2 rounded-full bg-red-600 px-2 py-0.5 text-xs font-bold text-white">
+                {total}
+              </span>
             )}
           </button>
         </header>
+
         {open && (
-          <div id="menu-mobile" className="fixed inset-x-0 bottom-0 top-[57px] z-30 overflow-y-auto bg-white md:hidden">
+          <div
+            id="menu-mobile"
+            className="fixed inset-x-0 bottom-0 top-[57px] z-30 overflow-y-auto bg-white md:hidden"
+          >
             {nav}
           </div>
         )}
 
         {!isSupabaseConfigured && (
           <div className="bg-gold-400/20 px-4 py-2 text-xs text-slate-700">
-            Mode démonstration : la connexion à la base n'est pas configurée. Les données affichées sont fictives.
+            Mode démonstration : la connexion à la base n'est pas configurée.
+            Les données affichées sont fictives.
           </div>
         )}
 
-        <main className="flex-1 p-4 sm:p-6 lg:p-8">{children}</main>
+        <main className="flex-1 p-4 sm:p-6 lg:p-8">
+          {children}
+        </main>
 
         <footer className="border-t border-slate-200 px-4 py-3 text-center text-xs text-slate-500">
           Conçu par SCIENCE-PLUS — Académie de la connaissance · WhatsApp : +243 973 213 157
@@ -441,4 +508,4 @@ export default function AppShell({ children }: { children: ReactNode }) {
       </div>
     </div>
   );
-}
+      }
