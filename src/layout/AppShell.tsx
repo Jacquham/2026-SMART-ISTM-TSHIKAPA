@@ -222,6 +222,15 @@ export default function AppShell({ children }: { children: ReactNode }) {
           TFC, mémoires et soutenances
         </NavLink>
       )}
+            {voitPartenariats && (
+        <NavLink
+          to="/partenariats"
+          onClick={() => setOpen(false)}
+          className={classeLien('bg-navy-700 text-white', 'bg-green-50 text-green-700 hover:bg-green-100')}
+        >
+          Partenariats et conventions
+        </NavLink>
+      )}
       {voitPersonnel && (
         <NavLink
           to="/personnel"
