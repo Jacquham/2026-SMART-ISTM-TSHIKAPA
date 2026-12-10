@@ -28,6 +28,7 @@ import Achats from './pages/Achats';
 import Reunions from './pages/Reunions';
 import Communication from './pages/Communication';
 import Programmes from './pages/Programmes';
+import Stages from './pages/Stages';
 import { useAuth } from './lib/auth';
 import { isSupabaseConfigured } from './lib/supabase';
 
@@ -96,8 +97,9 @@ export default function App() {
         <Route path="/achats" element={<Achats />} />
         <Route path="/reunions" element={<Reunions />} />
         <Route path="/communication" element={<Communication />} />
+        <Route path="/stages" element={<Stages />} />
         <Route path="*" element={<NotFound />} />
       </Routes>
     </AppShell>
   );
-  }
+}
