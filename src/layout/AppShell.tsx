@@ -92,6 +92,9 @@ export default function AppShell({ children }: { children: ReactNode }) {
     aRole('lecteur');
 
   // Stages cliniques : le responsable des stages gère ; SGAC, DG, chefs de section et auditeur consultent.
+    // TFC, mémoires et soutenances : le SGR gère ; SGAC, DG, chefs de section, enseignants (directeurs) et auditeur consultent.
+  const voitMemoires =
+    aRole('sgr') || aRole('sgac') || aRole('dg') || aRole('chef_section') || aRole('enseignant') || aRole('auditeur');
   const voitStages =
     aRole('resp_stages') || aRole('sgac') || aRole('dg') || aRole('chef_section') || aRole('auditeur');
 
@@ -208,6 +211,15 @@ export default function AppShell({ children }: { children: ReactNode }) {
           className={classeLien('bg-navy-700 text-white', 'bg-green-50 text-green-700 hover:bg-green-100')}
         >
           Stages cliniques
+        </NavLink>
+      )}
+            {voitMemoires && (
+        <NavLink
+          to="/memoires"
+          onClick={() => setOpen(false)}
+          className={classeLien('bg-navy-700 text-white', 'bg-sky-50 text-sky-600 hover:bg-sky-100')}
+        >
+          TFC, mémoires et soutenances
         </NavLink>
       )}
       {voitPersonnel && (
