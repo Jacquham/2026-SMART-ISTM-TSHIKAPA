@@ -46,6 +46,7 @@ import Partenariats from './pages/Partenariats';
 import Documents from './pages/Documents';
 
 // Authentification
+import Incidents from './pages/Incidents';
 import { useAuth } from './lib/auth';
 import { isSupabaseConfigured } from './lib/supabase';
 
@@ -160,8 +161,8 @@ export default function App() {
         <Route path="/communication" element={<Communication />} />
         <Route path="/partenariats" element={<Partenariats />} />
         <Route path="/documents" element={<Documents />} />
-
-        {/* Page introuvable */}
+        <Route path="/agenda" element={<Agenda />} />
+        <Route path="/incidents" element={<Incidents />} />
         <Route path="*" element={<NotFound />} />
 
       </Routes>
