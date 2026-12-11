@@ -166,6 +166,8 @@ export default function AppShell({ children }: { children: ReactNode }) {
   // Fonction de gestion des styles des liens.
   // Calendrier et tâches : tout le personnel (hors compte lecteur de la bibliothèque).
   const voitAgenda = roles.some((r) => r !== 'lecteur');
+    // Incidents et assistance : tout le personnel signale ; l'administrateur technique et le SGAD traitent.
+  const voitIncidents = roles.some((r) => r !== 'lecteur');
   const classeLien =
     (couleurActive: string, couleurRepos: string) =>
     ({ isActive }: { isActive: boolean }) =>
@@ -283,6 +285,15 @@ export default function AppShell({ children }: { children: ReactNode }) {
           className={classeLien('bg-navy-700 text-white', 'bg-sky-50 text-sky-600 hover:bg-sky-100')}
         >
           Calendrier et tâches
+        </NavLink>
+      )}
+            {voitIncidents && (
+        <NavLink
+          to="/incidents"
+          onClick={() => setOpen(false)}
+          className={classeLien('bg-navy-700 text-white', 'bg-red-50 text-red-700 hover:bg-red-100')}
+        >
+          Incidents et assistance
         </NavLink>
       )}
 
