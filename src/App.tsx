@@ -51,6 +51,7 @@ import Agenda from './pages/Agenda';
 // Authentification
 import Incidents from './pages/Incidents';
 import Parcours from './pages/Parcours';
+import Qualite from './pages/Qualite';
 import { useAuth } from './lib/auth';
 import { isSupabaseConfigured } from './lib/supabase';
 
@@ -174,6 +175,7 @@ export default function App() {
 
         {/* Page introuvable */}
         <Route path="/parcours" element={<Parcours />} />
+        <Route path="/qualite" element={<Qualite />} />
         <Route path="*" element={<NotFound />} />
 
       </Routes>
