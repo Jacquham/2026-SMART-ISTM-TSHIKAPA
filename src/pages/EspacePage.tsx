@@ -21,6 +21,7 @@ const LIENS: Record<string, { to: string; texte: string }> = {
   'ACA-05': { to: '/programmes', texte: 'Ouvrir les programmes LMD' },
   'ACA-06': { to: '/etudiants', texte: 'Ouvrir les dossiers étudiants' },
   'ACA-07': { to: '/commission', texte: "Ouvrir la commission d'inscription" },
+  'ACA-08': { to: '/parcours', texte: 'Ouvrir le parcours des étudiants' },
   'ACA-09': { to: '/notes', texte: 'Ouvrir les notes de cours' },
   'ACA-10': { to: '/stages', texte: 'Ouvrir les stages cliniques' },
   'REC-01': { to: '/recherche', texte: 'Ouvrir la recherche scientifique' },
