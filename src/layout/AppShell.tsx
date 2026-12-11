@@ -168,6 +168,9 @@ export default function AppShell({ children }: { children: ReactNode }) {
   const voitAgenda = roles.some((r) => r !== 'lecteur');
     // Incidents et assistance : tout le personnel signale ; l'administrateur technique et le SGAD traitent.
   const voitIncidents = roles.some((r) => r !== 'lecteur');
+    // Parcours des étudiants : le SGAC et l'agent de scolarité gèrent ; DG, auditeur et chefs de section consultent.
+  const voitParcours =
+    aRole('sgac') || aRole('agent_scolarite') || aRole('dg') || aRole('auditeur') || aRole('chef_section');
   const classeLien =
     (couleurActive: string, couleurRepos: string) =>
     ({ isActive }: { isActive: boolean }) =>
@@ -402,6 +405,15 @@ export default function AppShell({ children }: { children: ReactNode }) {
           )}
         >
           Documents et archives
+        </NavLink>
+      )}
+            {voitParcours && (
+        <NavLink
+          to="/parcours"
+          onClick={() => setOpen(false)}
+          className={classeLien('bg-navy-700 text-white', 'bg-green-50 text-green-700 hover:bg-green-100')}
+        >
+          Parcours des étudiants
         </NavLink>
       )}
 
