@@ -174,6 +174,8 @@ export default function AppShell({ children }: { children: ReactNode }) {
     // Qualité institutionnelle : la cellule qualité gère ; DG, SGAC, SGR, SGAD et auditeur consultent.
   const voitQualite =
     aRole('cellule_qualite') || aRole('dg') || aRole('sgac') || aRole('sgr') || aRole('sgad') || aRole('auditeur');
+    // Visas et validations : tout le personnel dépose une demande ; le DG décide ; l'auditeur consulte.
+  const voitVisas = roles.some((r) => r !== 'lecteur');
   const classeLien =
     (couleurActive: string, couleurRepos: string) =>
     ({ isActive }: { isActive: boolean }) =>
@@ -300,6 +302,15 @@ export default function AppShell({ children }: { children: ReactNode }) {
           className={classeLien('bg-navy-700 text-white', 'bg-red-50 text-red-700 hover:bg-red-100')}
         >
           Incidents et assistance
+        </NavLink>
+      )}
+            {voitVisas && (
+        <NavLink
+          to="/visas"
+          onClick={() => setOpen(false)}
+          className={classeLien('bg-navy-700 text-white', 'bg-gold-100 text-navy-900 hover:bg-gold-400')}
+        >
+          Visas et validations
         </NavLink>
       )}
 
