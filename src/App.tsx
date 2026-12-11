@@ -45,6 +45,9 @@ import Communication from './pages/Communication';
 import Partenariats from './pages/Partenariats';
 import Documents from './pages/Documents';
 
+// Agenda
+import Agenda from './pages/Agenda';
+
 // Authentification
 import Incidents from './pages/Incidents';
 import { useAuth } from './lib/auth';
@@ -161,11 +164,17 @@ export default function App() {
         <Route path="/communication" element={<Communication />} />
         <Route path="/partenariats" element={<Partenariats />} />
         <Route path="/documents" element={<Documents />} />
+
+        {/* Agenda */}
         <Route path="/agenda" element={<Agenda />} />
+
+        {/* Incidents */}
         <Route path="/incidents" element={<Incidents />} />
+
+        {/* Page introuvable */}
         <Route path="*" element={<NotFound />} />
 
       </Routes>
     </AppShell>
   );
-          }
+      }
