@@ -171,6 +171,9 @@ export default function AppShell({ children }: { children: ReactNode }) {
     // Parcours des étudiants : le SGAC et l'agent de scolarité gèrent ; DG, auditeur et chefs de section consultent.
   const voitParcours =
     aRole('sgac') || aRole('agent_scolarite') || aRole('dg') || aRole('auditeur') || aRole('chef_section');
+    // Qualité institutionnelle : la cellule qualité gère ; DG, SGAC, SGR, SGAD et auditeur consultent.
+  const voitQualite =
+    aRole('cellule_qualite') || aRole('dg') || aRole('sgac') || aRole('sgr') || aRole('sgad') || aRole('auditeur');
   const classeLien =
     (couleurActive: string, couleurRepos: string) =>
     ({ isActive }: { isActive: boolean }) =>
@@ -414,6 +417,15 @@ export default function AppShell({ children }: { children: ReactNode }) {
           className={classeLien('bg-navy-700 text-white', 'bg-green-50 text-green-700 hover:bg-green-100')}
         >
           Parcours des étudiants
+        </NavLink>
+      )}
+            {voitQualite && (
+        <NavLink
+          to="/qualite"
+          onClick={() => setOpen(false)}
+          className={classeLien('bg-navy-700 text-white', 'bg-green-50 text-green-700 hover:bg-green-100')}
+        >
+          Qualité institutionnelle
         </NavLink>
       )}
 
