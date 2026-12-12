@@ -55,6 +55,7 @@ import Qualite from './pages/Qualite';
 import Visas from './pages/Visas';
 import Publications from './pages/Publications';
 import Notifications from './pages/Notifications';
+import Synthese from './pages/Synthese';
 import { useAuth } from './lib/auth';
 import { isSupabaseConfigured } from './lib/supabase';
 
@@ -182,6 +183,7 @@ export default function App() {
         <Route path="/visas" element={<Visas />} />
         <Route path="/publications" element={<Publications />} />
         <Route path="/notifications" element={<Notifications />} />
+        <Route path="/synthese" element={<Synthese />} />
         <Route path="*" element={<NotFound />} />
 
       </Routes>
