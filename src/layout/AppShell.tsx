@@ -4,6 +4,7 @@ import { espaces } from '../config/espaces';
 import { isSupabaseConfigured } from '../lib/supabase';
 import { useAuth } from '../lib/auth';
 import { useNotifications } from '../lib/notifications';
+import CompteurNotifications from '../components/notifications/CompteurNotifications';
 
 // Adresse du logo (fonctionne en local et sur GitHub Pages).
 const LOGO = `${import.meta.env.BASE_URL}icon-512.png`;
@@ -172,6 +173,8 @@ export default function AppShell({ children }: { children: ReactNode }) {
   const voitParcours =
     aRole('sgac') || aRole('agent_scolarite') || aRole('dg') || aRole('auditeur') || aRole('chef_section');
     // Qualité institutionnelle : la cellule qualité gère ; DG, SGAC, SGR, SGAD et auditeur consultent.
+    // Publications et notifications : tout le personnel (hors compte lecteur de la bibliothèque).
+  const estPersonnelGeneral = roles.some((r) => r !== 'lecteur');
   const voitQualite =
     aRole('cellule_qualite') || aRole('dg') || aRole('sgac') || aRole('sgr') || aRole('sgad') || aRole('auditeur');
     // Visas et validations : tout le personnel dépose une demande ; le DG décide ; l'auditeur consulte.
@@ -311,6 +314,25 @@ export default function AppShell({ children }: { children: ReactNode }) {
           className={classeLien('bg-navy-700 text-white', 'bg-gold-100 text-navy-900 hover:bg-gold-400')}
         >
           Visas et validations
+        </NavLink>
+      )}
+            {estPersonnelGeneral && (
+        <NavLink
+          to="/notifications"
+          onClick={() => setOpen(false)}
+          className={classeLien('bg-navy-700 text-white', 'bg-red-50 text-red-700 hover:bg-red-100')}
+        >
+          Notifications
+          <CompteurNotifications />
+        </NavLink>
+      )}
+      {estPersonnelGeneral && (
+        <NavLink
+          to="/publications"
+          onClick={() => setOpen(false)}
+          className={classeLien('bg-navy-700 text-white', 'bg-sky-50 text-sky-600 hover:bg-sky-100')}
+        >
+          Publications scientifiques
         </NavLink>
       )}
 
