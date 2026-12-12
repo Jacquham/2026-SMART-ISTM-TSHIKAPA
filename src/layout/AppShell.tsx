@@ -179,6 +179,8 @@ export default function AppShell({ children }: { children: ReactNode }) {
     aRole('cellule_qualite') || aRole('dg') || aRole('sgac') || aRole('sgr') || aRole('sgad') || aRole('auditeur');
     // Visas et validations : tout le personnel dépose une demande ; le DG décide ; l'auditeur consulte.
   const voitVisas = roles.some((r) => r !== 'lecteur');
+    // Rapports et statistiques : tout le personnel ; chaque bloc dépend des droits du compte.
+  const voitSynthese = roles.some((r) => r !== 'lecteur');
   const classeLien =
     (couleurActive: string, couleurRepos: string) =>
     ({ isActive }: { isActive: boolean }) =>
@@ -333,6 +335,15 @@ export default function AppShell({ children }: { children: ReactNode }) {
           className={classeLien('bg-navy-700 text-white', 'bg-sky-50 text-sky-600 hover:bg-sky-100')}
         >
           Publications scientifiques
+        </NavLink>
+      )}
+            {voitSynthese && (
+        <NavLink
+          to="/synthese"
+          onClick={() => setOpen(false)}
+          className={classeLien('bg-navy-700 text-white', 'bg-navy-50 text-navy-700 hover:bg-navy-100')}
+        >
+          Rapports et statistiques
         </NavLink>
       )}
 
