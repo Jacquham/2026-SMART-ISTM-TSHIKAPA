@@ -53,6 +53,8 @@ import Incidents from './pages/Incidents';
 import Parcours from './pages/Parcours';
 import Qualite from './pages/Qualite';
 import Visas from './pages/Visas';
+import Publications from './pages/Publications';
+import Notifications from './pages/Notifications';
 import { useAuth } from './lib/auth';
 import { isSupabaseConfigured } from './lib/supabase';
 
@@ -178,6 +180,8 @@ export default function App() {
         <Route path="/parcours" element={<Parcours />} />
         <Route path="/qualite" element={<Qualite />} />
         <Route path="/visas" element={<Visas />} />
+        <Route path="/publications" element={<Publications />} />
+        <Route path="/notifications" element={<Notifications />} />
         <Route path="*" element={<NotFound />} />
 
       </Routes>
