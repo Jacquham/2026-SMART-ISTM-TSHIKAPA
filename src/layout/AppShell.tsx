@@ -1,3 +1,4 @@
+ 
 import { useState, type ReactNode } from 'react';
 import { Link, NavLink } from 'react-router-dom';
 import { espaces } from '../config/espaces';
@@ -164,23 +165,43 @@ export default function AppShell({ children }: { children: ReactNode }) {
   const voitDocuments =
     roles.some((r) => r !== 'lecteur');
 
-  // Fonction de gestion des styles des liens.
-  // Calendrier et tâches : tout le personnel (hors compte lecteur de la bibliothèque).
+  // Calendrier et tâches.
   const voitAgenda = roles.some((r) => r !== 'lecteur');
-    // Incidents et assistance : tout le personnel signale ; l'administrateur technique et le SGAD traitent.
+
+  // Incidents et assistance.
   const voitIncidents = roles.some((r) => r !== 'lecteur');
-    // Parcours des étudiants : le SGAC et l'agent de scolarité gèrent ; DG, auditeur et chefs de section consultent.
+
+  // Parcours des étudiants.
   const voitParcours =
-    aRole('sgac') || aRole('agent_scolarite') || aRole('dg') || aRole('auditeur') || aRole('chef_section');
-    // Qualité institutionnelle : la cellule qualité gère ; DG, SGAC, SGR, SGAD et auditeur consultent.
-    // Publications et notifications : tout le personnel (hors compte lecteur de la bibliothèque).
-  const estPersonnelGeneral = roles.some((r) => r !== 'lecteur');
+    aRole('sgac') ||
+    aRole('agent_scolarite') ||
+    aRole('dg') ||
+    aRole('auditeur') ||
+    aRole('chef_section');
+
+  // Qualité institutionnelle.
   const voitQualite =
-    aRole('cellule_qualite') || aRole('dg') || aRole('sgac') || aRole('sgr') || aRole('sgad') || aRole('auditeur');
-    // Visas et validations : tout le personnel dépose une demande ; le DG décide ; l'auditeur consulte.
+    aRole('cellule_qualite') ||
+    aRole('dg') ||
+    aRole('sgac') ||
+    aRole('sgr') ||
+    aRole('sgad') ||
+    aRole('auditeur');
+
+  // Publications et notifications.
+  const estPersonnelGeneral = roles.some((r) => r !== 'lecteur');
+
+  // Visas et validations.
   const voitVisas = roles.some((r) => r !== 'lecteur');
-    // Rapports et statistiques : tout le personnel ; chaque bloc dépend des droits du compte.
+
+  // Rapports et statistiques.
   const voitSynthese = roles.some((r) => r !== 'lecteur');
+
+  // Journal d'audit et sécurité.
+  const voitAudit =
+    aRole('admin_central') || aRole('auditeur');
+
+  // Fonction de gestion des styles des liens.
   const classeLien =
     (couleurActive: string, couleurRepos: string) =>
     ({ isActive }: { isActive: boolean }) =>
@@ -291,7 +312,8 @@ export default function AppShell({ children }: { children: ReactNode }) {
           {e.nom}
         </NavLink>
       ))}
-            {voitAgenda && (
+
+      {voitAgenda && (
         <NavLink
           to="/agenda"
           onClick={() => setOpen(false)}
@@ -300,7 +322,8 @@ export default function AppShell({ children }: { children: ReactNode }) {
           Calendrier et tâches
         </NavLink>
       )}
-            {voitIncidents && (
+
+      {voitIncidents && (
         <NavLink
           to="/incidents"
           onClick={() => setOpen(false)}
@@ -309,7 +332,8 @@ export default function AppShell({ children }: { children: ReactNode }) {
           Incidents et assistance
         </NavLink>
       )}
-            {voitVisas && (
+
+      {voitVisas && (
         <NavLink
           to="/visas"
           onClick={() => setOpen(false)}
@@ -318,7 +342,8 @@ export default function AppShell({ children }: { children: ReactNode }) {
           Visas et validations
         </NavLink>
       )}
-            {estPersonnelGeneral && (
+
+      {estPersonnelGeneral && (
         <NavLink
           to="/notifications"
           onClick={() => setOpen(false)}
@@ -328,6 +353,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
           <CompteurNotifications />
         </NavLink>
       )}
+
       {estPersonnelGeneral && (
         <NavLink
           to="/publications"
@@ -337,13 +363,27 @@ export default function AppShell({ children }: { children: ReactNode }) {
           Publications scientifiques
         </NavLink>
       )}
-            {voitSynthese && (
+
+      {voitSynthese && (
         <NavLink
           to="/synthese"
           onClick={() => setOpen(false)}
           className={classeLien('bg-navy-700 text-white', 'bg-navy-50 text-navy-700 hover:bg-navy-100')}
         >
           Rapports et statistiques
+        </NavLink>
+      )}
+
+      {voitAudit && (
+        <NavLink
+          to="/audit"
+          onClick={() => setOpen(false)}
+          className={classeLien(
+            'bg-navy-700 text-white',
+            'bg-red-50 text-red-700 hover:bg-red-100'
+          )}
+        >
+          Journal d’audit / Sécurité
         </NavLink>
       )}
 
@@ -454,7 +494,8 @@ export default function AppShell({ children }: { children: ReactNode }) {
           Documents et archives
         </NavLink>
       )}
-            {voitParcours && (
+
+      {voitParcours && (
         <NavLink
           to="/parcours"
           onClick={() => setOpen(false)}
@@ -463,7 +504,8 @@ export default function AppShell({ children }: { children: ReactNode }) {
           Parcours des étudiants
         </NavLink>
       )}
-            {voitQualite && (
+
+      {voitQualite && (
         <NavLink
           to="/qualite"
           onClick={() => setOpen(false)}
@@ -780,4 +822,4 @@ export default function AppShell({ children }: { children: ReactNode }) {
       </div>
     </div>
   );
-          }
+}
