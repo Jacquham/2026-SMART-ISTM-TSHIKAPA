@@ -46,10 +46,41 @@ const FORMAT_DATE = (date: string) => {
   return new Date(`${date}T00:00:00`).toLocaleDateString('fr-FR');
 };
 
+const RUBRIQUES_BAREMES = [
+  {
+    id: 'BAR-01',
+    titre: 'Barème de notation',
+    description: 'Notes, échelles et seuils de validation.',
+  },
+  {
+    id: 'BAR-02',
+    titre: 'Crédits et unités d’enseignement',
+    description: 'Crédits et volumes horaires des UE.',
+  },
+  {
+    id: 'BAR-03',
+    titre: 'Délibération et validation',
+    description: 'Validation et correction des notes.',
+  },
+  {
+    id: 'BAR-04',
+    titre: 'Règles financières',
+    description: 'Devises, paiements et contrôles.',
+  },
+  {
+    id: 'BAR-05',
+    titre: 'Références réglementaires',
+    description: 'Textes officiels et décisions institutionnelles.',
+  },
+] as const;
+
+type BaremeId = typeof RUBRIQUES_BAREMES[number]['id'];
+
 export default function ParametresInstitutionnels() {
   const { aRole } = useAuth();
 
   const [onglet, setOnglet] = useState<Onglet>('PAR-01');
+  const [baremeSelectionne, setBaremeSelectionne] = useState<BaremeId | null>(null);
 
   const [sections, setSections] = useState<SectionLigne[]>([]);
   const [chargement, setChargement] = useState(false);
@@ -443,6 +474,7 @@ export default function ParametresInstitutionnels() {
             type="button"
             onClick={() => {
               setOnglet(item.id);
+              setBaremeSelectionne(null);
               setMessage('');
               setErreur('');
             }}
@@ -610,9 +642,7 @@ export default function ParametresInstitutionnels() {
                             </span>
                           ) : (
                             <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-600">
-                              {annee.statut === 'cloturee'
-                                ? 'Clôturée'
-                                : 'Inactive'}
+                              {annee.statut === 'cloturee' ? 'Clôturée' : 'Inactive'}
                             </span>
                           )}
                         </div>
@@ -858,9 +888,7 @@ export default function ParametresInstitutionnels() {
                           </p>
                           <p className="mt-1 text-sm text-slate-600">
                             Du {FORMAT_DATE(evt.date_debut)} au {FORMAT_DATE(evt.date_fin)}
-                            {evt.heure_debut
-                              ? ` · ${evt.heure_debut.slice(0, 5)}`
-                              : ''}
+                            {evt.heure_debut ? ` · ${evt.heure_debut.slice(0, 5)}` : ''}
                           </p>
                           {evt.lieu && (
                             <p className="mt-1 text-sm text-slate-600">
@@ -964,183 +992,204 @@ export default function ParametresInstitutionnels() {
             </div>
           </div>
 
-          {/* BAR-01 : NOTATION */}
-          <div className="card space-y-3 p-5">
-            <div>
-              <span className="text-xs font-bold text-gold-600">BAR-01</span>
-              <h3 className="text-base font-bold text-navy-800">
-                Barème de notation
-              </h3>
-            </div>
-
+          {!baremeSelectionne ? (
             <div className="grid gap-3 sm:grid-cols-2">
-              <div className="rounded-lg bg-slate-50 p-4">
-                <p className="text-xs text-slate-500">Note minimale</p>
-                <p className="mt-1 text-xl font-bold text-navy-800">0</p>
-              </div>
-              <div className="rounded-lg bg-slate-50 p-4">
-                <p className="text-xs text-slate-500">Note maximale</p>
-                <p className="mt-1 text-xl font-bold text-navy-800">20</p>
-              </div>
-            </div>
-
-            <p className="text-sm text-slate-600">
-              Les fonctions de saisie et de correction limitent
-              actuellement les notes à une échelle de 0 à 20.
-            </p>
-            <p className="text-sm text-slate-600">
-              Le seuil de validation est défini individuellement
-              pour chaque cours dans le champ seuil_validation.
-            </p>
-          </div>
-
-          {/* BAR-02 : CREDITS ET UE */}
-          <div className="card space-y-3 p-5">
-            <div>
-              <span className="text-xs font-bold text-gold-600">BAR-02</span>
-              <h3 className="text-base font-bold text-navy-800">
-                Crédits et unités d'enseignement
-              </h3>
-            </div>
-
-            <div className="rounded-lg bg-slate-50 p-4">
-              <p className="text-xs text-slate-500">
-                Limite actuelle des crédits par UE
-              </p>
-              <p className="mt-1 text-xl font-bold text-navy-800">
-                0 à 30 crédits
-              </p>
-            </div>
-
-            <p className="text-sm text-slate-600">
-              Les crédits et les volumes horaires sont contrôlés
-              par les contraintes actuellement définies dans
-              la base de données.
-            </p>
-          </div>
-
-          {/* BAR-03 : DELIBERATION */}
-          <div className="card space-y-3 p-5">
-            <div>
-              <span className="text-xs font-bold text-gold-600">BAR-03</span>
-              <h3 className="text-base font-bold text-navy-800">
-                Délibération et validation des notes
-              </h3>
-            </div>
-
-            <div className="space-y-3">
-              <div className="rounded-lg border border-slate-200 p-3">
-                <p className="font-semibold text-navy-800">
-                  Validation des notes
-                </p>
-                <p className="mt-1 text-sm text-slate-600">
-                  La validation des notes est réservée au président
-                  du jury.
-                </p>
-              </div>
-
-              <div className="rounded-lg border border-slate-200 p-3">
-                <p className="font-semibold text-navy-800">
-                  Séparation des responsabilités
-                </p>
-                <p className="mt-1 text-sm text-slate-600">
-                  Un utilisateur ne peut pas valider les notes
-                  qu'il a lui-même saisies.
-                </p>
-              </div>
-
-              <div className="rounded-lg border border-slate-200 p-3">
-                <p className="font-semibold text-navy-800">
-                  Correction d'une note validée
-                </p>
-                <p className="mt-1 text-sm text-slate-600">
-                  La correction est réservée au président du jury.
-                  Elle exige un motif et conserve une trace
-                  de la correction.
-                </p>
-              </div>
-            </div>
-          </div>
-
-          {/* BAR-04 : FINANCES */}
-          <div className="card space-y-3 p-5">
-            <div>
-              <span className="text-xs font-bold text-gold-600">BAR-04</span>
-              <h3 className="text-base font-bold text-navy-800">
-                Règles financières
-              </h3>
-            </div>
-
-            <div>
-              <p className="mb-2 text-sm font-medium text-slate-700">
-                Devises actuellement autorisées
-              </p>
-              <div className="flex flex-wrap gap-2">
-                <span className="rounded-full bg-green-100 px-3 py-1 text-sm font-semibold text-green-800">
-                  USD
-                </span>
-                <span className="rounded-full bg-green-100 px-3 py-1 text-sm font-semibold text-green-800">
-                  CDF
-                </span>
-              </div>
-            </div>
-
-            <div>
-              <p className="mb-2 text-sm font-medium text-slate-700">
-                Modes de paiement
-              </p>
-              <div className="flex flex-wrap gap-2">
-                {['Espèces', 'Banque', 'Mobile Money', 'Autre'].map((mode) => (
-                  <span
-                    key={mode}
-                    className="rounded-full bg-slate-100 px-3 py-1 text-sm text-slate-700"
-                  >
-                    {mode}
+              {RUBRIQUES_BAREMES.map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => setBaremeSelectionne(item.id)}
+                  className="card group flex w-full items-center justify-between gap-3 p-5 text-left transition hover:border-navy-600 hover:bg-navy-50"
+                >
+                  <div>
+                    <span className="text-xs font-bold text-gold-600">
+                      {item.id}
+                    </span>
+                    <h3 className="mt-1 font-bold text-navy-800">
+                      {item.titre}
+                    </h3>
+                    <p className="mt-1 text-sm text-slate-500">
+                      {item.description}
+                    </p>
+                  </div>
+                  <span className="text-xl text-navy-700 transition group-hover:translate-x-1">
+                    →
                   </span>
-                ))}
-              </div>
+                </button>
+              ))}
             </div>
+          ) : (
+            <div className="space-y-4">
+              <button
+                type="button"
+                onClick={() => setBaremeSelectionne(null)}
+                className={boutonSecondaire}
+              >
+                ← Retour aux rubriques
+              </button>
 
-            <div className="rounded-lg border border-slate-200 p-3">
-              <p className="font-semibold text-navy-800">
-                Contrôle des paiements
-              </p>
-              <p className="mt-1 text-sm text-slate-600">
-                Le contrôle des paiements est réservé à
-                l'Administrateur du budget (AB). Le contrôleur
-                doit être différent de l'utilisateur ayant
-                enregistré le paiement.
-              </p>
+              {baremeSelectionne === 'BAR-01' && (
+                <div className="card space-y-4 p-5">
+                  <span className="text-xs font-bold text-gold-600">BAR-01</span>
+                  <h3 className="text-lg font-bold text-navy-800">
+                    Barème de notation
+                  </h3>
+                  <div className="grid gap-3 sm:grid-cols-2">
+                    <div className="rounded-lg bg-slate-50 p-4">
+                      <p className="text-xs text-slate-500">Note minimale</p>
+                      <p className="mt-1 text-xl font-bold text-navy-800">0</p>
+                    </div>
+                    <div className="rounded-lg bg-slate-50 p-4">
+                      <p className="text-xs text-slate-500">Note maximale</p>
+                      <p className="mt-1 text-xl font-bold text-navy-800">20</p>
+                    </div>
+                  </div>
+                  <p className="text-sm text-slate-600">
+                    Les fonctions de saisie et de correction limitent
+                    actuellement les notes à une échelle de 0 à 20.
+                  </p>
+                  <p className="text-sm text-slate-600">
+                    Le seuil de validation est défini individuellement
+                    pour chaque cours dans le champ seuil_validation.
+                  </p>
+                </div>
+              )}
+
+              {baremeSelectionne === 'BAR-02' && (
+                <div className="card space-y-4 p-5">
+                  <span className="text-xs font-bold text-gold-600">BAR-02</span>
+                  <h3 className="text-lg font-bold text-navy-800">
+                    Crédits et unités d'enseignement
+                  </h3>
+                  <div className="rounded-lg bg-slate-50 p-4">
+                    <p className="text-xs text-slate-500">
+                      Limite actuelle des crédits par UE
+                    </p>
+                    <p className="mt-1 text-xl font-bold text-navy-800">
+                      0 à 30 crédits
+                    </p>
+                  </div>
+                  <p className="text-sm text-slate-600">
+                    Les crédits et les volumes horaires sont contrôlés
+                    par les contraintes actuellement définies dans
+                    la base de données.
+                  </p>
+                </div>
+              )}
+
+              {baremeSelectionne === 'BAR-03' && (
+                <div className="card space-y-4 p-5">
+                  <span className="text-xs font-bold text-gold-600">BAR-03</span>
+                  <h3 className="text-lg font-bold text-navy-800">
+                    Délibération et validation des notes
+                  </h3>
+                  <div className="space-y-3">
+                    <div className="rounded-lg border border-slate-200 p-3">
+                      <p className="font-semibold text-navy-800">
+                        Validation des notes
+                      </p>
+                      <p className="mt-1 text-sm text-slate-600">
+                        La validation des notes est réservée au président
+                        du jury.
+                      </p>
+                    </div>
+                    <div className="rounded-lg border border-slate-200 p-3">
+                      <p className="font-semibold text-navy-800">
+                        Séparation des responsabilités
+                      </p>
+                      <p className="mt-1 text-sm text-slate-600">
+                        Un utilisateur ne peut pas valider les notes
+                        qu'il a lui-même saisies.
+                      </p>
+                    </div>
+                    <div className="rounded-lg border border-slate-200 p-3">
+                      <p className="font-semibold text-navy-800">
+                        Correction d'une note validée
+                      </p>
+                      <p className="mt-1 text-sm text-slate-600">
+                        La correction est réservée au président du jury.
+                        Elle exige un motif et conserve une trace
+                        de la correction.
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {baremeSelectionne === 'BAR-04' && (
+                <div className="card space-y-4 p-5">
+                  <span className="text-xs font-bold text-gold-600">BAR-04</span>
+                  <h3 className="text-lg font-bold text-navy-800">
+                    Règles financières
+                  </h3>
+                  <div>
+                    <p className="mb-2 text-sm font-medium text-slate-700">
+                      Devises actuellement autorisées
+                    </p>
+                    <div className="flex flex-wrap gap-2">
+                      <span className="rounded-full bg-green-100 px-3 py-1 text-sm font-semibold text-green-800">
+                        USD
+                      </span>
+                      <span className="rounded-full bg-green-100 px-3 py-1 text-sm font-semibold text-green-800">
+                        CDF
+                      </span>
+                    </div>
+                  </div>
+                  <div>
+                    <p className="mb-2 text-sm font-medium text-slate-700">
+                      Modes de paiement
+                    </p>
+                    <div className="flex flex-wrap gap-2">
+                      {['Espèces', 'Banque', 'Mobile Money', 'Autre'].map((mode) => (
+                        <span
+                          key={mode}
+                          className="rounded-full bg-slate-100 px-3 py-1 text-sm text-slate-700"
+                        >
+                          {mode}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                  <div className="rounded-lg border border-slate-200 p-3">
+                    <p className="font-semibold text-navy-800">
+                      Contrôle des paiements
+                    </p>
+                    <p className="mt-1 text-sm text-slate-600">
+                      Le contrôle des paiements est réservé à
+                      l'Administrateur du budget (AB). Le contrôleur
+                      doit être différent de l'utilisateur ayant
+                      enregistré le paiement.
+                    </p>
+                  </div>
+                </div>
+              )}
+
+              {baremeSelectionne === 'BAR-05' && (
+                <div className="card space-y-4 p-5">
+                  <span className="text-xs font-bold text-gold-600">BAR-05</span>
+                  <h3 className="text-lg font-bold text-navy-800">
+                    Références réglementaires
+                  </h3>
+                  <p className="text-sm text-slate-600">
+                    Cet espace est destiné à regrouper les textes officiels,
+                    les instructions ministérielles, les décisions de
+                    la Direction générale et les autres références
+                    institutionnelles applicables à l'ISTM-Tshikapa.
+                  </p>
+                  <div className="rounded-lg border border-dashed border-slate-300 p-4 text-center">
+                    <p className="text-sm font-medium text-slate-600">
+                      Aucun référentiel réglementaire centralisé
+                      n'a encore été configuré.
+                    </p>
+                    <p className="mt-1 text-xs text-slate-500">
+                      Cette fonctionnalité sera développée après
+                      validation des documents de référence.
+                    </p>
+                  </div>
+                </div>
+              )}
             </div>
-          </div>
-
-          {/* BAR-05 : REFERENCES */}
-          <div className="card space-y-3 p-5">
-            <div>
-              <span className="text-xs font-bold text-gold-600">BAR-05</span>
-              <h3 className="text-base font-bold text-navy-800">
-                Références réglementaires
-              </h3>
-            </div>
-
-            <p className="text-sm text-slate-600">
-              Cet espace est destiné à regrouper les textes officiels,
-              les instructions ministérielles, les décisions de
-              la Direction générale et les autres références
-              institutionnelles applicables à l'ISTM-Tshikapa.
-            </p>
-
-            <div className="rounded-lg border border-dashed border-slate-300 p-4 text-center">
-              <p className="text-sm font-medium text-slate-600">
-                Aucun référentiel réglementaire centralisé
-                n'a encore été configuré.
-              </p>
-              <p className="mt-1 text-xs text-slate-500">
-                Cette fonctionnalité sera développée après
-                validation des documents de référence.
-              </p>
-            </div>
-          </div>
+          )}
         </section>
       )}
     </div>
