@@ -1,4 +1,4 @@
- 
+
 import { useState, type ReactNode } from 'react';
 import { Link, NavLink } from 'react-router-dom';
 import { espaces } from '../config/espaces';
@@ -7,7 +7,6 @@ import { useAuth } from '../lib/auth';
 import { useNotifications } from '../lib/notifications';
 import CompteurNotifications from '../components/notifications/CompteurNotifications';
 
-// Adresse du logo (fonctionne en local et sur GitHub Pages).
 const LOGO = `${import.meta.env.BASE_URL}icon-512.png`;
 
 export default function AppShell({ children }: { children: ReactNode }) {
@@ -20,11 +19,9 @@ export default function AppShell({ children }: { children: ReactNode }) {
     session?.user.email ||
     '';
 
-  // Comptes ayant uniquement le rôle lecteur.
   const estLecteurSeul =
     roles.length > 0 && roles.every((r) => r === 'lecteur');
 
-  // Gestion des autorisations.
   const voitCommission =
     aRole('admin_central') ||
     aRole('sgac') ||
@@ -33,6 +30,9 @@ export default function AppShell({ children }: { children: ReactNode }) {
     aRole('president_jury');
 
   const voitSections =
+    aRole('admin_central') || aRole('dg');
+
+  const voitParametresInstitutionnels =
     aRole('admin_central') || aRole('dg');
 
   const voitEnseignants =
@@ -81,25 +81,21 @@ export default function AppShell({ children }: { children: ReactNode }) {
     aRole('auditeur') ||
     aRole('admin_central');
 
-  // Budget et engagements.
   const voitBudget =
     aRole('ab') || aRole('dg') || aRole('auditeur');
 
-  // Personnel administratif.
   const voitPersonnel =
     aRole('sgad') ||
     aRole('gest_rh') ||
     aRole('dg') ||
     aRole('auditeur');
 
-  // Patrimoine et infrastructures.
   const voitPatrimoine =
     aRole('sgad') ||
     aRole('dg') ||
     aRole('ab') ||
     aRole('auditeur');
 
-  // Laboratoires et équipements.
   const voitLabos =
     aRole('sgad') ||
     aRole('dg') ||
@@ -107,14 +103,12 @@ export default function AppShell({ children }: { children: ReactNode }) {
     aRole('chef_section') ||
     aRole('auditeur');
 
-  // Achats et stocks.
   const voitAchats =
     aRole('sgad') ||
     aRole('ab') ||
     aRole('dg') ||
     aRole('auditeur');
 
-  // Réunions et comptes rendus.
   const voitReunions =
     aRole('sgad') ||
     aRole('dg') ||
@@ -123,11 +117,9 @@ export default function AppShell({ children }: { children: ReactNode }) {
     aRole('ab') ||
     aRole('auditeur');
 
-  // Communication.
   const voitCommunication =
     roles.some((r) => r !== 'lecteur');
 
-  // Programmes LMD.
   const voitProgrammes =
     aRole('sgac') ||
     aRole('dg') ||
@@ -137,7 +129,6 @@ export default function AppShell({ children }: { children: ReactNode }) {
     aRole('auditeur') ||
     aRole('lecteur');
 
-  // TFC, mémoires et soutenances.
   const voitMemoires =
     aRole('sgr') ||
     aRole('sgac') ||
@@ -146,7 +137,6 @@ export default function AppShell({ children }: { children: ReactNode }) {
     aRole('enseignant') ||
     aRole('auditeur');
 
-  // Stages cliniques.
   const voitStages =
     aRole('resp_stages') ||
     aRole('sgac') ||
@@ -154,24 +144,21 @@ export default function AppShell({ children }: { children: ReactNode }) {
     aRole('chef_section') ||
     aRole('auditeur');
 
-  // Partenariats et conventions.
   const voitPartenariats =
     aRole('admin_central') ||
     aRole('dg') ||
     aRole('sgad') ||
     aRole('sgac');
 
-  // Documents et archives.
   const voitDocuments =
     roles.some((r) => r !== 'lecteur');
 
-  // Calendrier et tâches.
-  const voitAgenda = roles.some((r) => r !== 'lecteur');
+  const voitAgenda =
+    roles.some((r) => r !== 'lecteur');
 
-  // Incidents et assistance.
-  const voitIncidents = roles.some((r) => r !== 'lecteur');
+  const voitIncidents =
+    roles.some((r) => r !== 'lecteur');
 
-  // Parcours des étudiants.
   const voitParcours =
     aRole('sgac') ||
     aRole('agent_scolarite') ||
@@ -179,7 +166,6 @@ export default function AppShell({ children }: { children: ReactNode }) {
     aRole('auditeur') ||
     aRole('chef_section');
 
-  // Qualité institutionnelle.
   const voitQualite =
     aRole('cellule_qualite') ||
     aRole('dg') ||
@@ -188,20 +174,18 @@ export default function AppShell({ children }: { children: ReactNode }) {
     aRole('sgad') ||
     aRole('auditeur');
 
-  // Publications et notifications.
-  const estPersonnelGeneral = roles.some((r) => r !== 'lecteur');
+  const estPersonnelGeneral =
+    roles.some((r) => r !== 'lecteur');
 
-  // Visas et validations.
-  const voitVisas = roles.some((r) => r !== 'lecteur');
+  const voitVisas =
+    roles.some((r) => r !== 'lecteur');
 
-  // Rapports et statistiques.
-  const voitSynthese = roles.some((r) => r !== 'lecteur');
+  const voitSynthese =
+    roles.some((r) => r !== 'lecteur');
 
-  // Journal d'audit et sécurité.
   const voitAudit =
     aRole('admin_central') || aRole('auditeur');
 
-  // Fonction de gestion des styles des liens.
   const classeLien =
     (couleurActive: string, couleurRepos: string) =>
     ({ isActive }: { isActive: boolean }) =>
@@ -209,7 +193,6 @@ export default function AppShell({ children }: { children: ReactNode }) {
         isActive ? couleurActive : couleurRepos
       }`;
 
-  // Notifications.
   const pastille =
     total > 0 ? (
       <span className="ml-2 rounded-full bg-red-600 px-2 py-0.5 text-xs font-bold text-white">
@@ -217,7 +200,6 @@ export default function AppShell({ children }: { children: ReactNode }) {
       </span>
     ) : null;
 
-  // Bibliothèque virtuelle.
   const lienBibliotheque = (
     <NavLink
       to="/bibliotheque"
@@ -231,7 +213,6 @@ export default function AppShell({ children }: { children: ReactNode }) {
     </NavLink>
   );
 
-  // Programmes LMD.
   const lienProgrammes = (
     <NavLink
       to="/programmes"
@@ -245,7 +226,6 @@ export default function AppShell({ children }: { children: ReactNode }) {
     </NavLink>
   );
 
-  // Informations de session.
   const blocSession = session && (
     <div className="mt-4 border-t border-slate-200 pt-4">
       <p className="px-3 text-xs text-slate-500">
@@ -266,7 +246,6 @@ export default function AppShell({ children }: { children: ReactNode }) {
     </div>
   );
 
-  // Navigation principale.
   const nav = estLecteurSeul ? (
     <nav
       className="flex flex-col gap-1 p-3"
@@ -314,426 +293,258 @@ export default function AppShell({ children }: { children: ReactNode }) {
       ))}
 
       {voitAgenda && (
-        <NavLink
-          to="/agenda"
-          onClick={() => setOpen(false)}
-          className={classeLien('bg-navy-700 text-white', 'bg-sky-50 text-sky-600 hover:bg-sky-100')}
-        >
+        <NavLink to="/agenda" onClick={() => setOpen(false)}
+          className={classeLien('bg-navy-700 text-white', 'bg-sky-50 text-sky-600 hover:bg-sky-100')}>
           Calendrier et tâches
         </NavLink>
       )}
 
       {voitIncidents && (
-        <NavLink
-          to="/incidents"
-          onClick={() => setOpen(false)}
-          className={classeLien('bg-navy-700 text-white', 'bg-red-50 text-red-700 hover:bg-red-100')}
-        >
+        <NavLink to="/incidents" onClick={() => setOpen(false)}
+          className={classeLien('bg-navy-700 text-white', 'bg-red-50 text-red-700 hover:bg-red-100')}>
           Incidents et assistance
         </NavLink>
       )}
 
       {voitVisas && (
-        <NavLink
-          to="/visas"
-          onClick={() => setOpen(false)}
-          className={classeLien('bg-navy-700 text-white', 'bg-gold-100 text-navy-900 hover:bg-gold-400')}
-        >
+        <NavLink to="/visas" onClick={() => setOpen(false)}
+          className={classeLien('bg-navy-700 text-white', 'bg-gold-100 text-navy-900 hover:bg-gold-400')}>
           Visas et validations
         </NavLink>
       )}
 
       {estPersonnelGeneral && (
-        <NavLink
-          to="/notifications"
-          onClick={() => setOpen(false)}
-          className={classeLien('bg-navy-700 text-white', 'bg-red-50 text-red-700 hover:bg-red-100')}
-        >
+        <NavLink to="/notifications" onClick={() => setOpen(false)}
+          className={classeLien('bg-navy-700 text-white', 'bg-red-50 text-red-700 hover:bg-red-100')}>
           Notifications
           <CompteurNotifications />
         </NavLink>
       )}
 
       {estPersonnelGeneral && (
-        <NavLink
-          to="/publications"
-          onClick={() => setOpen(false)}
-          className={classeLien('bg-navy-700 text-white', 'bg-sky-50 text-sky-600 hover:bg-sky-100')}
-        >
+        <NavLink to="/publications" onClick={() => setOpen(false)}
+          className={classeLien('bg-navy-700 text-white', 'bg-sky-50 text-sky-600 hover:bg-sky-100')}>
           Publications scientifiques
         </NavLink>
       )}
 
       {voitSynthese && (
-        <NavLink
-          to="/synthese"
-          onClick={() => setOpen(false)}
-          className={classeLien('bg-navy-700 text-white', 'bg-navy-50 text-navy-700 hover:bg-navy-100')}
-        >
+        <NavLink to="/synthese" onClick={() => setOpen(false)}
+          className={classeLien('bg-navy-700 text-white', 'bg-navy-50 text-navy-700 hover:bg-navy-100')}>
           Rapports et statistiques
         </NavLink>
       )}
 
       {voitAudit && (
-        <NavLink
-          to="/audit"
-          onClick={() => setOpen(false)}
-          className={classeLien(
-            'bg-navy-700 text-white',
-            'bg-red-50 text-red-700 hover:bg-red-100'
-          )}
-        >
+        <NavLink to="/audit" onClick={() => setOpen(false)}
+          className={classeLien('bg-navy-700 text-white', 'bg-red-50 text-red-700 hover:bg-red-100')}>
           Journal d’audit / Sécurité
         </NavLink>
       )}
 
       {voitDirection && (
-        <NavLink
-          to="/direction"
-          onClick={() => setOpen(false)}
-          className={classeLien(
-            'bg-navy-700 text-white',
-            'bg-navy-50 text-navy-700 hover:bg-navy-100'
-          )}
-        >
+        <NavLink to="/direction" onClick={() => setOpen(false)}
+          className={classeLien('bg-navy-700 text-white', 'bg-navy-50 text-navy-700 hover:bg-navy-100')}>
           Direction générale
         </NavLink>
       )}
 
       {voitCommunication && (
-        <NavLink
-          to="/communication"
-          onClick={() => setOpen(false)}
-          className={classeLien(
-            'bg-navy-700 text-white',
-            'bg-gold-100 text-navy-900 hover:bg-gold-400'
-          )}
-        >
+        <NavLink to="/communication" onClick={() => setOpen(false)}
+          className={classeLien('bg-navy-700 text-white', 'bg-gold-100 text-navy-900 hover:bg-gold-400')}>
           Communication
         </NavLink>
       )}
 
       {voitNotes && (
-        <NavLink
-          to="/notes"
-          onClick={() => setOpen(false)}
-          className={classeLien(
-            'bg-navy-700 text-white',
-            'bg-green-50 text-green-700 hover:bg-green-100'
-          )}
-        >
+        <NavLink to="/notes" onClick={() => setOpen(false)}
+          className={classeLien('bg-navy-700 text-white', 'bg-green-50 text-green-700 hover:bg-green-100')}>
           Notes de cours
         </NavLink>
       )}
 
       {voitRecherche && (
-        <NavLink
-          to="/recherche"
-          onClick={() => setOpen(false)}
-          className={classeLien(
-            'bg-navy-700 text-white',
-            'bg-sky-50 text-sky-600 hover:bg-sky-100'
-          )}
-        >
+        <NavLink to="/recherche" onClick={() => setOpen(false)}
+          className={classeLien('bg-navy-700 text-white', 'bg-sky-50 text-sky-600 hover:bg-sky-100')}>
           Recherche scientifique
         </NavLink>
       )}
 
       {lienBibliotheque}
-
       {voitProgrammes && lienProgrammes}
 
       {voitStages && (
-        <NavLink
-          to="/stages"
-          onClick={() => setOpen(false)}
-          className={classeLien(
-            'bg-navy-700 text-white',
-            'bg-green-50 text-green-700 hover:bg-green-100'
-          )}
-        >
+        <NavLink to="/stages" onClick={() => setOpen(false)}
+          className={classeLien('bg-navy-700 text-white', 'bg-green-50 text-green-700 hover:bg-green-100')}>
           Stages cliniques
         </NavLink>
       )}
 
       {voitMemoires && (
-        <NavLink
-          to="/memoires"
-          onClick={() => setOpen(false)}
-          className={classeLien(
-            'bg-navy-700 text-white',
-            'bg-sky-50 text-sky-600 hover:bg-sky-100'
-          )}
-        >
+        <NavLink to="/memoires" onClick={() => setOpen(false)}
+          className={classeLien('bg-navy-700 text-white', 'bg-sky-50 text-sky-600 hover:bg-sky-100')}>
           TFC, mémoires et soutenances
         </NavLink>
       )}
 
       {voitPartenariats && (
-        <NavLink
-          to="/partenariats"
-          onClick={() => setOpen(false)}
-          className={classeLien(
-            'bg-navy-700 text-white',
-            'bg-green-50 text-green-700 hover:bg-green-100'
-          )}
-        >
+        <NavLink to="/partenariats" onClick={() => setOpen(false)}
+          className={classeLien('bg-navy-700 text-white', 'bg-green-50 text-green-700 hover:bg-green-100')}>
           Partenariats et conventions
         </NavLink>
       )}
 
       {voitDocuments && (
-        <NavLink
-          to="/documents"
-          onClick={() => setOpen(false)}
-          className={classeLien(
-            'bg-navy-700 text-white',
-            'bg-gold-100 text-navy-900 hover:bg-gold-400'
-          )}
-        >
+        <NavLink to="/documents" onClick={() => setOpen(false)}
+          className={classeLien('bg-navy-700 text-white', 'bg-gold-100 text-navy-900 hover:bg-gold-400')}>
           Documents et archives
         </NavLink>
       )}
 
       {voitParcours && (
-        <NavLink
-          to="/parcours"
-          onClick={() => setOpen(false)}
-          className={classeLien('bg-navy-700 text-white', 'bg-green-50 text-green-700 hover:bg-green-100')}
-        >
+        <NavLink to="/parcours" onClick={() => setOpen(false)}
+          className={classeLien('bg-navy-700 text-white', 'bg-green-50 text-green-700 hover:bg-green-100')}>
           Parcours des étudiants
         </NavLink>
       )}
 
       {voitQualite && (
-        <NavLink
-          to="/qualite"
-          onClick={() => setOpen(false)}
-          className={classeLien('bg-navy-700 text-white', 'bg-green-50 text-green-700 hover:bg-green-100')}
-        >
+        <NavLink to="/qualite" onClick={() => setOpen(false)}
+          className={classeLien('bg-navy-700 text-white', 'bg-green-50 text-green-700 hover:bg-green-100')}>
           Qualité institutionnelle
         </NavLink>
       )}
 
       {voitPersonnel && (
-        <NavLink
-          to="/personnel"
-          onClick={() => setOpen(false)}
-          className={classeLien(
-            'bg-navy-700 text-white',
-            'bg-gold-100 text-navy-900 hover:bg-gold-400'
-          )}
-        >
+        <NavLink to="/personnel" onClick={() => setOpen(false)}
+          className={classeLien('bg-navy-700 text-white', 'bg-gold-100 text-navy-900 hover:bg-gold-400')}>
           Personnel administratif
         </NavLink>
       )}
 
       {voitPatrimoine && (
-        <NavLink
-          to="/patrimoine"
-          onClick={() => setOpen(false)}
-          className={classeLien(
-            'bg-navy-700 text-white',
-            'bg-green-50 text-green-700 hover:bg-green-100'
-          )}
-        >
+        <NavLink to="/patrimoine" onClick={() => setOpen(false)}
+          className={classeLien('bg-navy-700 text-white', 'bg-green-50 text-green-700 hover:bg-green-100')}>
           Patrimoine et infrastructures
         </NavLink>
       )}
 
       {voitLabos && (
-        <NavLink
-          to="/laboratoires"
-          onClick={() => setOpen(false)}
-          className={classeLien(
-            'bg-navy-700 text-white',
-            'bg-sky-50 text-sky-600 hover:bg-sky-100'
-          )}
-        >
+        <NavLink to="/laboratoires" onClick={() => setOpen(false)}
+          className={classeLien('bg-navy-700 text-white', 'bg-sky-50 text-sky-600 hover:bg-sky-100')}>
           Laboratoires et équipements
         </NavLink>
       )}
 
       {voitAchats && (
-        <NavLink
-          to="/achats"
-          onClick={() => setOpen(false)}
-          className={classeLien(
-            'bg-navy-700 text-white',
-            'bg-gold-100 text-navy-900 hover:bg-gold-400'
-          )}
-        >
+        <NavLink to="/achats" onClick={() => setOpen(false)}
+          className={classeLien('bg-navy-700 text-white', 'bg-gold-100 text-navy-900 hover:bg-gold-400')}>
           Achats et stocks
         </NavLink>
       )}
 
       {voitReunions && (
-        <NavLink
-          to="/reunions"
-          onClick={() => setOpen(false)}
-          className={classeLien(
-            'bg-navy-700 text-white',
-            'bg-green-50 text-green-700 hover:bg-green-100'
-          )}
-        >
+        <NavLink to="/reunions" onClick={() => setOpen(false)}
+          className={classeLien('bg-navy-700 text-white', 'bg-green-50 text-green-700 hover:bg-green-100')}>
           Réunions et comptes rendus
         </NavLink>
       )}
 
       {voitCourrier && (
-        <NavLink
-          to="/courrier"
-          onClick={() => setOpen(false)}
-          className={classeLien(
-            'bg-navy-700 text-white',
-            'bg-sky-50 text-sky-600 hover:bg-sky-100'
-          )}
-        >
+        <NavLink to="/courrier" onClick={() => setOpen(false)}
+          className={classeLien('bg-navy-700 text-white', 'bg-sky-50 text-sky-600 hover:bg-sky-100')}>
           Courrier et archives
         </NavLink>
       )}
 
       {voitBudget && (
-        <NavLink
-          to="/budget"
-          onClick={() => setOpen(false)}
-          className={classeLien(
-            'bg-navy-700 text-white',
-            'bg-green-50 text-green-700 hover:bg-green-100'
-          )}
-        >
+        <NavLink to="/budget" onClick={() => setOpen(false)}
+          className={classeLien('bg-navy-700 text-white', 'bg-green-50 text-green-700 hover:bg-green-100')}>
           Budget et engagements
         </NavLink>
       )}
 
       {voitFinances && (
-        <NavLink
-          to="/finances"
-          onClick={() => setOpen(false)}
-          className={classeLien(
-            'bg-navy-700 text-white',
-            'bg-gold-100 text-navy-900 hover:bg-gold-400'
-          )}
-        >
+        <NavLink to="/finances" onClick={() => setOpen(false)}
+          className={classeLien('bg-navy-700 text-white', 'bg-gold-100 text-navy-900 hover:bg-gold-400')}>
           Finances des étudiants
         </NavLink>
       )}
 
       {aRole('chef_section') && (
-        <NavLink
-          to="/ma-section"
-          onClick={() => setOpen(false)}
-          className={classeLien(
-            'bg-navy-700 text-white',
-            'bg-navy-50 text-navy-700 hover:bg-navy-100'
-          )}
-        >
+        <NavLink to="/ma-section" onClick={() => setOpen(false)}
+          className={classeLien('bg-navy-700 text-white', 'bg-navy-50 text-navy-700 hover:bg-navy-100')}>
           Ma section
           {pastille}
         </NavLink>
       )}
 
       {voitRapports && (
-        <NavLink
-          to="/rapports"
-          onClick={() => setOpen(false)}
-          className={classeLien(
-            'bg-navy-700 text-white',
-            'bg-navy-50 text-navy-700 hover:bg-navy-100'
-          )}
-        >
+        <NavLink to="/rapports" onClick={() => setOpen(false)}
+          className={classeLien('bg-navy-700 text-white', 'bg-navy-50 text-navy-700 hover:bg-navy-100')}>
           Rapports des sections
           {pastille}
         </NavLink>
       )}
 
       {voitSections && (
-        <NavLink
-          to="/sections"
-          onClick={() => setOpen(false)}
-          className={classeLien(
-            'bg-navy-700 text-white',
-            'bg-navy-50 text-navy-700 hover:bg-navy-100'
-          )}
-        >
+        <NavLink to="/sections" onClick={() => setOpen(false)}
+          className={classeLien('bg-navy-700 text-white', 'bg-navy-50 text-navy-700 hover:bg-navy-100')}>
           Sections et départements
         </NavLink>
       )}
 
-      {voitEnseignants && (
+      {voitParametresInstitutionnels && (
         <NavLink
-          to="/enseignants"
+          to="/parametres-institutionnels"
           onClick={() => setOpen(false)}
           className={classeLien(
             'bg-navy-700 text-white',
-            'bg-green-50 text-green-700 hover:bg-green-100'
+            'bg-gold-100 text-navy-900 hover:bg-gold-400'
           )}
         >
+          Paramètres institutionnels
+        </NavLink>
+      )}
+
+      {voitEnseignants && (
+        <NavLink to="/enseignants" onClick={() => setOpen(false)}
+          className={classeLien('bg-navy-700 text-white', 'bg-green-50 text-green-700 hover:bg-green-100')}>
           Enseignants
         </NavLink>
       )}
 
       {voitEnseignants && (
-        <NavLink
-          to="/cours"
-          onClick={() => setOpen(false)}
-          className={classeLien(
-            'bg-navy-700 text-white',
-            'bg-gold-100 text-navy-900 hover:bg-gold-400'
-          )}
-        >
+        <NavLink to="/cours" onClick={() => setOpen(false)}
+          className={classeLien('bg-navy-700 text-white', 'bg-gold-100 text-navy-900 hover:bg-gold-400')}>
           Cours et charges horaires
         </NavLink>
       )}
 
       {voitCommission && (
-        <NavLink
-          to="/etudiants"
-          onClick={() => setOpen(false)}
-          className={classeLien(
-            'bg-navy-700 text-white',
-            'bg-sky-50 text-sky-600 hover:bg-sky-100'
-          )}
-        >
+        <NavLink to="/etudiants" onClick={() => setOpen(false)}
+          className={classeLien('bg-navy-700 text-white', 'bg-sky-50 text-sky-600 hover:bg-sky-100')}>
           Dossiers étudiants
         </NavLink>
       )}
 
       {voitCommission && (
-        <NavLink
-          to="/commission"
-          onClick={() => setOpen(false)}
-          className={classeLien(
-            'bg-navy-700 text-white',
-            'bg-gold-100 text-navy-900 hover:bg-gold-400'
-          )}
-        >
+        <NavLink to="/commission" onClick={() => setOpen(false)}
+          className={classeLien('bg-navy-700 text-white', 'bg-gold-100 text-navy-900 hover:bg-gold-400')}>
           Commission d'inscription
         </NavLink>
       )}
 
       {aRole('admin_central') && (
-        <NavLink
-          to="/comptes"
-          onClick={() => setOpen(false)}
-          className={classeLien(
-            'bg-green-700 text-white',
-            'bg-green-50 text-green-700 hover:bg-green-100'
-          )}
-        >
+        <NavLink to="/comptes" onClick={() => setOpen(false)}
+          className={classeLien('bg-green-700 text-white', 'bg-green-50 text-green-700 hover:bg-green-100')}>
           Comptes (administrateur)
         </NavLink>
       )}
 
       {aRole('admin_central') && (
-        <NavLink
-          to="/reinitialiser-mdp"
-          onClick={() => setOpen(false)}
-          className={classeLien(
-            'bg-green-700 text-white',
-            'bg-green-50 text-green-700 hover:bg-green-100'
-          )}
-        >
+        <NavLink to="/reinitialiser-mdp" onClick={() => setOpen(false)}
+          className={classeLien('bg-green-700 text-white', 'bg-green-50 text-green-700 hover:bg-green-100')}>
           Réinitialiser un mot de passe
         </NavLink>
       )}
@@ -744,15 +555,12 @@ export default function AppShell({ children }: { children: ReactNode }) {
 
   return (
     <div className="min-h-screen md:flex">
-
-      {/* Menu latéral (ordinateur, tablette) */}
       <aside className="hidden w-64 shrink-0 border-r border-slate-200 bg-white md:block">
         <Link
           to={estLecteurSeul ? '/bibliotheque' : '/'}
           className="flex items-center gap-3 border-b border-slate-200 p-4"
         >
           <img src={LOGO} alt="" className="h-10 w-auto" />
-
           <span className="text-sm font-bold leading-tight text-navy-700">
             SMART-ISTM-T'PA
           </span>
@@ -764,15 +572,12 @@ export default function AppShell({ children }: { children: ReactNode }) {
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">
-
-        {/* Barre supérieure (téléphone) */}
         <header className="safe-top sticky top-0 z-20 flex items-center justify-between border-b border-slate-200 bg-white px-4 py-3 md:hidden">
           <Link
             to={estLecteurSeul ? '/bibliotheque' : '/'}
             className="flex items-center gap-2"
           >
             <img src={LOGO} alt="" className="h-8 w-auto" />
-
             <span className="text-sm font-bold text-navy-700">
               SMART-ISTM-T'PA
             </span>
@@ -786,7 +591,6 @@ export default function AppShell({ children }: { children: ReactNode }) {
             aria-controls="menu-mobile"
           >
             {open ? 'Fermer' : 'Menu'}
-
             {total > 0 && !open && !estLecteurSeul && (
               <span className="ml-2 rounded-full bg-red-600 px-2 py-0.5 text-xs font-bold text-white">
                 {total}
@@ -818,7 +622,6 @@ export default function AppShell({ children }: { children: ReactNode }) {
         <footer className="border-t border-slate-200 px-4 py-3 text-center text-xs text-slate-500">
           Conçu par SCIENCE-PLUS — Académie de la connaissance · WhatsApp : +243 973 213 157
         </footer>
-
       </div>
     </div>
   );
