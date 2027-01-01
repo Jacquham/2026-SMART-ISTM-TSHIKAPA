@@ -58,7 +58,7 @@ export default function ImportMaquette({ programmeId, onImport }: Props) {
         }
         (ue.ecs ?? []).forEach((ec, ecIndex) => {
           if (!ec.intitule || !Number.isFinite(ec.credits)) {
-            throw new Error('EC n°' + (ecIndex + 1) + ' de l’UE ' + ue.code + ' : code, intitulé et crédits sont obligatoires.');
+            throw new Error('EC n°' + (ecIndex + 1) + ' de l’UE ' + ue.code + ' : intitulé et crédits sont obligatoires.');
           }
         });
         totalEc += (ue.ecs ?? []).length;
