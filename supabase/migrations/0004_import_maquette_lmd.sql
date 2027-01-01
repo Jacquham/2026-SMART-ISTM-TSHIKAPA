@@ -21,6 +21,8 @@ declare
   v_ue_id uuid;
   v_semestre integer;
   v_code text;
+  v_code_ue text;
+  v_ec_index integer;
   v_intitule text;
   v_credits numeric(7,2);
   v_cm numeric(8,2);
@@ -78,6 +80,7 @@ begin
     v_semestre := nullif(v_ue->>'semestre', '')::integer;
     v_code := upper(trim(coalesce(v_ue->>'code', '')));
     v_intitule := trim(coalesce(v_ue->>'intitule', ''));
+    v_code_ue := v_code;
     v_credits := nullif(v_ue->>'credits', '')::numeric;
     v_ecs := coalesce(v_ue->'ecs', '[]'::jsonb);
 
@@ -140,9 +143,11 @@ begin
     returning id into v_ue_id;
 
     v_annee := v_programme.annee_debut + ((v_semestre - 1) / 2);
+    v_ec_index := 0;
     for v_ec in select value from jsonb_array_elements(v_ecs)
     loop
-      v_code := upper(trim(coalesce(v_ec->>'code', '')));
+      v_ec_index := v_ec_index + 1;
+      v_code := upper(coalesce(nullif(trim(coalesce(v_ec->>'code', '')), ''), v_code_ue || '-EC' || v_ec_index::text));
       v_intitule := trim(coalesce(v_ec->>'intitule', ''));
       v_ec_credits := nullif(v_ec->>'credits', '')::numeric;
       v_ec_cm := coalesce(nullif(v_ec->>'heures_cm', '')::numeric, 0);
@@ -150,8 +155,8 @@ begin
       v_ec_tp := coalesce(nullif(v_ec->>'heures_tp', '')::numeric, 0);
       v_ec_tpe := nullif(v_ec->>'heures_tpe', '')::numeric;
 
-      if v_code = '' or v_intitule = '' or v_ec_credits is null or v_ec_credits < 0 then
-        raise exception 'Code, intitulé et crédits valides obligatoires pour chaque EC de l''UE %.', v_ue_id;
+      if v_intitule = '' or v_ec_credits is null or v_ec_credits < 0 then
+        raise exception 'Intitulé et crédits valides obligatoires pour chaque EC de l''UE %.', v_ue_id;
       end if;
       if v_ec_cm < 0 or v_ec_td < 0 or v_ec_tp < 0 or (v_ec_tpe is not null and v_ec_tpe < 0) then
         raise exception 'Les heures d''un EC ne peuvent pas être négatives.';
