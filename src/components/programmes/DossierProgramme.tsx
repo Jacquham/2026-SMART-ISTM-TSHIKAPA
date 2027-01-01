@@ -64,6 +64,61 @@ export default function DossierProgramme({ programme, section, estSgac, onRetour
   const changerStatut = async (statut: StatutProgramme, confirmation: string) => {
     if (!window.confirm(confirmation)) return;
     setErreur(null);
+
+    if (statut === 'valide') {
+      const { data: donneesUe, error: erreurUe } = await supabase
+        .from('programme_ue')
+        .select('id, semestre, credits, heures_cm, heures_td, heures_tp, heures_tpe')
+        .eq('programme_id', programme.id)
+        .eq('actif', true);
+      if (erreurUe) {
+        setErreur('Vérification des UE impossible : ' + erreurUe.message);
+        return;
+      }
+      const uesControlees = donneesUe ?? [];
+      for (let semestre = 1; semestre <= programme.duree_semestres; semestre += 1) {
+        const total = uesControlees
+          .filter((ue) => ue.semestre === semestre)
+          .reduce((somme, ue) => somme + Number(ue.credits), 0);
+        if (Math.abs(total - 30) >= 0.005) {
+          setErreur('Validation bloquée : le semestre ' + semestre + ' totalise ' + total + ' crédit(s), au lieu de 30.');
+          return;
+        }
+      }
+
+      const idsUe = uesControlees.map((ue) => ue.id);
+      if (idsUe.length > 0) {
+        const { data: ecs, error: erreurEc } = await supabase
+          .from('cours')
+          .select('ue_id, credits, heures_cm, heures_td, heures_tp, heures_tpe')
+          .in('ue_id', idsUe)
+          .eq('actif', true);
+        if (erreurEc) {
+          setErreur('Vérification des EC impossible : ' + erreurEc.message);
+          return;
+        }
+        for (const ue of uesControlees) {
+          const liste = (ecs ?? []).filter((ec) => ec.ue_id === ue.id);
+          if (liste.length === 0) continue;
+          const somme = (champ: 'credits' | 'heures_cm' | 'heures_td' | 'heures_tp' | 'heures_tpe') =>
+            liste.reduce((total, ec) => total + Number(ec[champ] ?? 0), 0);
+          const egal = (a: number, b: number) => Math.abs(a - b) < 0.005;
+          const conforme =
+            egal(somme('credits'), Number(ue.credits)) &&
+            egal(somme('heures_cm'), Number(ue.heures_cm)) &&
+            egal(somme('heures_td'), Number(ue.heures_td)) &&
+            egal(somme('heures_tp'), Number(ue.heures_tp)) &&
+            (ue.heures_tpe === null ||
+              (liste.every((ec) => ec.heures_tpe !== null) &&
+                egal(somme('heures_tpe'), Number(ue.heures_tpe))));
+          if (!conforme) {
+            setErreur('Validation bloquée : les totaux des EC ne correspondent pas à l’UE ' + ue.id + '.');
+            return;
+          }
+        }
+      }
+    }
+
     setEnCours(true);
     const { error } = await supabase.rpc('changer_statut_programme', {
       p_id: programme.id,
