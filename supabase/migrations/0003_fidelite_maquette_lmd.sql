@@ -101,6 +101,84 @@ begin
 end;
 $constraints$;
 
+-- Inclure le TPE dans le verrouillage structurel des EC.
+create or replace function public.proteger_ec_programme()
+returns trigger
+language plpgsql
+security definer
+set search_path = public, pg_temp
+as $function$
+declare
+  v record;
+begin
+  if tg_op = 'DELETE' then
+    if old.ue_id is null then
+      return old;
+    end if;
+
+    select pu.semestre, p.statut
+      into v
+      from public.programme_ue pu
+      join public.programmes p on p.id = pu.programme_id
+     where pu.id = old.ue_id;
+
+    if not found then
+      raise exception 'UE introuvable pour cet élément constitutif.';
+    end if;
+    if v.statut <> 'brouillon' then
+      raise exception 'Le programme n''est pas en brouillon : rouvrez-le avant de retirer cet EC.';
+    end if;
+    return old;
+  end if;
+
+  if tg_op = 'UPDATE' and old.ue_id is not null
+     and new.ue_id is distinct from old.ue_id then
+    raise exception 'Un EC ne peut pas être détaché ou déplacé vers une autre UE.';
+  end if;
+
+  if new.ue_id is null then
+    return new;
+  end if;
+
+  -- Les changements purement opérationnels du statut du cours restent possibles.
+  if tg_op = 'UPDATE'
+     and row(new.code, new.intitule, new.section_id, new.promotion, new.semestre,
+             new.annee_academique, new.credits, new.volume_horaire, new.heures_cm,
+             new.heures_td, new.heures_tp, new.heures_tpe, new.ue_id, new.actif)
+         is not distinct from
+         row(old.code, old.intitule, old.section_id, old.promotion, old.semestre,
+             old.annee_academique, old.credits, old.volume_horaire, old.heures_cm,
+             old.heures_td, old.heures_tp, old.heures_tpe, old.ue_id, old.actif) then
+    return new;
+  end if;
+
+  select pu.semestre, p.statut, p.section_id
+    into v
+    from public.programme_ue pu
+    join public.programmes p on p.id = pu.programme_id
+   where pu.id = new.ue_id
+     and pu.actif = true;
+
+  if not found then
+    raise exception 'UE introuvable ou inactive.';
+  end if;
+  if v.statut <> 'brouillon' then
+    raise exception 'Le programme n''est pas en brouillon : rouvrez-le avant de modifier ses EC.';
+  end if;
+  if new.section_id <> v.section_id then
+    raise exception 'La section de l''EC doit être celle du programme.';
+  end if;
+  if new.semestre <> ('S' || v.semestre::text) then
+    raise exception 'Le semestre de l''EC doit correspondre à celui de son UE.';
+  end if;
+  if new.volume_horaire is distinct from (new.heures_cm + new.heures_td + new.heures_tp) then
+    raise exception 'Le volume horaire de l''EC doit être égal à la somme CM + TD + TP.';
+  end if;
+
+  return new;
+end;
+$function$;
+
 create index if not exists programmes_periode_maquette_idx
   on public.programmes (section_id, grade, annee_application_debut, annee_application_fin);
 
