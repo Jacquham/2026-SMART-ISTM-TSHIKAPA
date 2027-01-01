@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { supabase } from '../../lib/supabase';
 import { useAuth } from '../../lib/auth';
+import { enteteInstitutionnelleHtml } from '../../lib/enteteInstitutionnelle';
 
 type Agent = { id: string; matricule: string; nom: string; prenom: string };
 
@@ -191,11 +192,19 @@ export default function PaiePersonnel() {
     const ligne = (libelle: string, n: number) =>
       `<tr><td>${libelle}</td><td style="text-align:right">${montant(n, d)}</td></tr>`;
     const html = `<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>Fiche de paie</title>
-<style>body{font-family:Arial,sans-serif;margin:32px;color:#111}h1{font-size:20px;margin:0}
-h2{font-size:14px;color:#444;margin:4px 0 16px}table{width:100%;border-collapse:collapse;margin-top:12px}
-td{border:1px solid #bbb;padding:8px;font-size:14px}.tot td{font-weight:bold;background:#eee}
-.etat{color:#b45309;font-weight:bold}.sign{margin-top:48px;display:flex;justify-content:space-between;font-size:13px}</style></head><body>
-<h1>SMART-ISTM-T'PA — Fiche de paie</h1>
+<style>
+@page{size:A4 portrait;margin:15mm}
+*{box-sizing:border-box}
+body{font-family:Arial,sans-serif;margin:0;color:#172033}
+h2{font-size:14px;color:#444;margin:4px 0 16px}
+table{width:100%;border-collapse:collapse;margin-top:12px}
+td{border:1px solid #bbb;padding:8px;font-size:14px}
+.tot td{font-weight:bold;background:#eee}
+.etat{color:#b45309;font-weight:bold}
+.sign{margin-top:48px;display:flex;justify-content:space-between;font-size:13px}
+@media print{body{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+</style></head><body>
+${enteteInstitutionnelleHtml('FICHE DE PAIE', 'GESTION DU PERSONNEL')}
 <h2>Période : ${echapper(nomMois(f.periode))} ${f.statut === 'brouillon' ? '<span class="etat">(BROUILLON, non validée)</span>' : ''}</h2>
 <p><b>Agent :</b> ${echapper(a ? `${a.prenom} ${a.nom}` : '')}<br>
 <b>Matricule :</b> ${echapper(a?.matricule ?? '')}<br>
