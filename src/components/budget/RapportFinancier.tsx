@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { supabase } from '../../lib/supabase';
 import { LIBELLE_CATEGORIE, fmt } from './types';
+import { enteteInstitutionnelleHtml } from '../../lib/enteteInstitutionnelle';
 
 type Ligne = {
   code: string;
@@ -114,10 +115,27 @@ export default function RapportFinancier({ annee }: { annee: number }) {
       )
       .join('');
     const html = `<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>Rapport financier ${rapport.annee}</title>
-<style>body{font-family:Arial,sans-serif;margin:32px;color:#111}h1{font-size:20px;margin:0 0 4px}h2{font-size:16px;margin:24px 0 6px}
-h3{font-size:13px;margin:14px 0 6px;color:#444}table{width:100%;border-collapse:collapse;margin-bottom:8px}
-th,td{border:1px solid #bbb;padding:6px;font-size:12px;text-align:left}th{background:#eee}.r{text-align:right}p{font-size:13px}</style></head><body>
-<h1>SMART-ISTM-T'PA — Rapport financier ${rapport.annee}</h1>
+<style>
+@page{size:A4;margin:14mm}
+*{box-sizing:border-box}
+body{font-family:Arial,sans-serif;margin:0;color:#172033}
+.entete-institutionnelle{display:flex;align-items:center;gap:14px;padding-bottom:10px;border-bottom:2px solid #1f3a6e;margin-bottom:18px}
+.entete-institutionnelle img{width:82px;height:82px;object-fit:contain;flex:0 0 82px}
+.entete-texte{flex:1;text-align:center;line-height:1.25}
+.entete-texte p{margin:2px 0}
+.entete-texte .pays{font-size:11px;font-weight:700}
+.entete-texte .ministere{font-size:10px}
+.entete-texte .institut{font-size:14px;font-weight:700;color:#1f3a6e}
+.entete-texte .sigle,.entete-texte .service{font-size:10px;font-weight:600}
+.entete-texte h1{font-size:18px;margin:10px 0 0;color:#1f3a6e}
+h2{font-size:16px;margin:24px 0 6px}
+h3{font-size:13px;margin:14px 0 6px;color:#444}
+table{width:100%;border-collapse:collapse;margin-bottom:8px}
+th,td{border:1px solid #bbb;padding:6px;font-size:12px;text-align:left}
+th{background:#eee}.r{text-align:right}p{font-size:13px}
+@media print{body{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+</style></head><body>
+${enteteInstitutionnelleHtml(`RAPPORT FINANCIER — ${rapport.annee}`, 'ADMINISTRATION FINANCIÈRE')}
 <p>Édité le ${new Date().toLocaleDateString('fr-FR')}</p>
 ${blocsDevise || '<p>Aucune ligne budgétaire pour cette année.</p>'}
 <h2>Dépenses payées par mois</h2>
