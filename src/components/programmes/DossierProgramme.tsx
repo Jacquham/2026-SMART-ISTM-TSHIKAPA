@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { supabase } from '../../lib/supabase';
 import SupportsUe from './SupportsUe';
 import UeProgramme from './UeProgramme';
+import ImportMaquette from './ImportMaquette';
 import {
   COLONNES_UE,
   LIBELLE_GRADE,
@@ -45,6 +46,7 @@ export default function DossierProgramme({ programme, section, estSgac, onRetour
   const [ues, setUes] = useState<UniteEnseignement[]>([]);
   const [enCours, setEnCours] = useState(false);
   const [erreur, setErreur] = useState<string | null>(null);
+  const [versionAffichage, setVersionAffichage] = useState(0);
 
   const chargerUes = useCallback(async () => {
     const { data, error } = await supabase
@@ -206,9 +208,21 @@ export default function DossierProgramme({ programme, section, estSgac, onRetour
         {erreur && <p className="pt-1 text-sm text-red-600">{erreur}</p>}
       </div>
 
+      {estSgac && programme.statut === 'brouillon' && (
+        <ImportMaquette
+          programmeId={programme.id}
+          onImport={async () => {
+            setVersionAffichage((v) => v + 1);
+            await chargerUes();
+            onChange();
+          }}
+        />
+      )}
+
       <section className="space-y-2">
         <h3 className="text-base font-semibold text-navy-700">Unités d'enseignement</h3>
         <UeProgramme
+          key={versionAffichage}
           programme={programme}
           modifiable={estSgac && programme.statut === 'brouillon'}
           onChange={() => {
