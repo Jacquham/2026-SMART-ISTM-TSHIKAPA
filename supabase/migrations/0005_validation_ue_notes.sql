@@ -35,6 +35,7 @@ as $function$
     min(c.annee_academique),
     case
       when count(c.id) = (count(n.id) filter (where n.statut = 'validee'))
+       and count(c.credits) = count(c.id)
        and coalesce(sum(c.credits), 0) > 0
       then round(
         (sum(n.note * c.credits) filter (where n.statut = 'validee')
@@ -45,8 +46,9 @@ as $function$
     end,
     case
       when count(c.id) <> (count(n.id) filter (where n.statut = 'validee'))
+        or count(c.credits) <> count(c.id)
         then 'en_attente'
-      when coalesce(sum(c.credits), 0) = 0 then 'en_attente'
+      when coalesce(sum(c.credits), 0) <= 0 then 'en_attente'
       when (
         sum(n.note * c.credits) filter (where n.statut = 'validee')
         / nullif(sum(c.credits) filter (where n.statut = 'validee'), 0)
