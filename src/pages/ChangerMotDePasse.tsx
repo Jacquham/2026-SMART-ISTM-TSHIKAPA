@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { useAuth } from '../lib/auth';
+import { verifierMotDePasse } from '../components/securite/types';
 
 export default function ChangerMotDePasse() {
   const { profil, changerMotDePasse, signOut } = useAuth();
@@ -13,12 +14,9 @@ export default function ChangerMotDePasse() {
     e.preventDefault();
     setErreur(null);
 
-    if (nouveau.length < 10) {
-      setErreur('Le mot de passe doit contenir au moins 10 caractères.');
-      return;
-    }
-    if (!/[A-Za-z]/.test(nouveau) || !/[0-9]/.test(nouveau)) {
-      setErreur('Le mot de passe doit contenir au moins une lettre et un chiffre.');
+    const erreurMdp = verifierMotDePasse(nouveau);
+    if (erreurMdp) {
+      setErreur(erreurMdp);
       return;
     }
     if (nouveau !== confirmation) {
@@ -79,7 +77,7 @@ export default function ChangerMotDePasse() {
                   {visible ? 'Masquer' : 'Afficher'}
                 </button>
               </div>
-              <p className="mt-1 text-xs text-slate-500">Au moins 10 caractères, avec une lettre et un chiffre.</p>
+              <p className="mt-1 text-xs text-slate-500">Au moins 8 caractères, avec une lettre et un chiffre.</p>
             </div>
 
             <div>
