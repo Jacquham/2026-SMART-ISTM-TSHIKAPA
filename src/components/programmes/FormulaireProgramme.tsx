@@ -51,6 +51,11 @@ export default function FormulaireProgramme({ sections, onCree, onAnnuler }: Pro
       return;
     }
 
+    if (!Number.isInteger(anneeApplicationDebut) || !Number.isInteger(anneeApplicationFin) || anneeApplicationFin < anneeApplicationDebut) {
+      setErreur('La période d’application de la maquette est invalide.');
+      return;
+    }
+
     setEnCours(true);
     const { data: auth } = await supabase.auth.getUser();
     if (!auth.user) {
