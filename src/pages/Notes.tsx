@@ -21,7 +21,7 @@ export default function Notes() {
     if (!autorise) return;
     supabase
       .from('cours')
-      .select(`${COLONNES_COURS_NOTES}, ue_id, programme_ue(code, intitule)`)
+      .select(`${COLONNES_COURS_NOTES}, ue_id, ue:programme_ue(code, intitule)`)
       .eq('actif', true)
       .order('annee_academique', { ascending: false })
       .order('promotion')
