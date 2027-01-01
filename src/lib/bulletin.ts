@@ -1,4 +1,5 @@
 import { LIBELLE_RESULTAT, type LigneReleve } from '../components/notes/types';
+import { construireEnteteInstitutionnel } from './enteteInstitutionnel';
 
 export type Identite = {
   matricule: string;
@@ -52,13 +53,8 @@ function construire(id: Identite, lignes: LigneReleve[], logo: string | null): s
     .join('');
 
   const entete =
-    `<div style="text-align:center">` +
-    (logo ? `<img src="${esc(logo)}" style="height:70px" alt="">` : '') +
-    `<p style="margin:2px 0;font-weight:bold">RÉPUBLIQUE DÉMOCRATIQUE DU CONGO</p>` +
-    `<p style="margin:2px 0;font-size:12px">Ministère de l'Enseignement supérieur, universitaire, de la Recherche scientifique et de l'Innovation</p>` +
-    `<p style="margin:2px 0;font-weight:bold;font-size:15px">INSTITUT SUPÉRIEUR DES TECHNIQUES MÉDICALES DE TSHIKAPA</p>` +
-    `<p style="margin:2px 0">Secrétariat général académique</p>` +
-    `<h2 style="margin:14px 0 4px;color:#1F3A6E">BULLETIN DE NOTES</h2></div>`;
+    construireEnteteInstitutionnel(logo, 'Secrétariat général académique') +
+    `<h2 style="text-align:center;margin:12px 0;color:#1F3A6E">BULLETIN DE NOTES</h2>`;
 
   const identite =
     `<table class="t"><tr><td><b>Nom et prénom</b></td><td>${esc(`${id.nom} ${id.prenom}`)}</td>` +
