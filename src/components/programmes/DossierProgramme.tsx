@@ -98,6 +98,19 @@ export default function DossierProgramme({ programme, section, estSgac, onRetour
           {programme.valide_le ? ` (validé le ${dateFr(programme.valide_le)})` : ''}
         </p>
         {programme.description && <p className="pt-1 text-sm text-slate-700">{programme.description}</p>}
+        {(programme.reference_maquette || programme.version_maquette) && (
+          <div className="mt-2 rounded-md bg-slate-50 p-3 text-xs text-slate-600">
+            <p className="font-semibold text-slate-700">Traçabilité de la maquette</p>
+            {programme.intitule_officiel && <p>Intitulé officiel : {programme.intitule_officiel}</p>}
+            {programme.parcours_officiel && <p>Parcours : {programme.parcours_officiel}</p>}
+            {programme.reference_maquette && <p>Référence : {programme.reference_maquette}</p>}
+            {programme.version_maquette && <p>Version : {programme.version_maquette}</p>}
+            {(programme.annee_application_debut !== null || programme.annee_application_fin !== null) && (
+              <p>Application : {programme.annee_application_debut ?? '…'} à {programme.annee_application_fin ?? 'en cours'}</p>
+            )}
+            {programme.source_maquette_url && <a className="mt-1 inline-block font-medium text-navy-700 underline" href={programme.source_maquette_url} target="_blank" rel="noreferrer">Consulter la maquette ministérielle</a>}
+          </div>
+        )}
 
         {estSgac && (
           <div className="flex flex-wrap gap-2 pt-2">
