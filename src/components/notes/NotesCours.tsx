@@ -4,9 +4,9 @@ import { telechargerCsv } from '../../lib/csv';
 import LigneNote from './LigneNote';
 import { LIBELLE_RESULTAT, type CoursRef, type LigneNoteCours } from './types';
 
-type Props = { cours: CoursRef; peutSaisir: boolean; estJury: boolean; onFermer: () => void };
+type Props = { cours: CoursRef; peutSaisir: boolean; estJury: boolean; onFermer: () => void; onNotesChange?: () => void };
 
-export default function NotesCours({ cours, peutSaisir, estJury, onFermer }: Props) {
+export default function NotesCours({ cours, peutSaisir, estJury, onFermer, onNotesChange }: Props) {
   const [lignes, setLignes] = useState<LigneNoteCours[]>([]);
   const [erreur, setErreur] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
@@ -40,6 +40,7 @@ export default function NotesCours({ cours, peutSaisir, estJury, onFermer }: Pro
     }
     setMessage(`${String(data)} note(s) validée(s).`);
     await charger();
+    onNotesChange?.();
   };
 
   const exporter = () => {
@@ -103,7 +104,10 @@ export default function NotesCours({ cours, peutSaisir, estJury, onFermer }: Pro
           </li>
         )}
         {lignes.map((l) => (
-          <LigneNote key={`${l.etudiant_id}-${l.statut}-${l.note ?? ''}`} ligne={l} coursId={cours.id} peutSaisir={peutSaisir} estJury={estJury} onChange={charger} />
+          <LigneNote key={`${l.etudiant_id}-${l.statut}-${l.note ?? ''}`} ligne={l} coursId={cours.id} peutSaisir={peutSaisir} estJury={estJury} onChange={async () => {
+              await charger();
+              onNotesChange?.();
+            }} />
         ))}
       </ul>
     </section>
