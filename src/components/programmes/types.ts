@@ -26,13 +26,14 @@ export type UniteEnseignement = {
   heures_cm: number;
   heures_td: number;
   heures_tp: number;
+  heures_tpe: number | null;
   obligatoire: boolean;
   description: string | null;
   actif: boolean;
 };
 
 export const COLONNES_UE =
-  'id, programme_id, code, intitule, semestre, credits, heures_cm, heures_td, heures_tp, obligatoire, description, actif';
+  'id, programme_id, code, intitule, semestre, credits, heures_cm, heures_td, heures_tp, heures_tpe, obligatoire, description, actif';
 
 export type SupportCours = {
   id: string;
