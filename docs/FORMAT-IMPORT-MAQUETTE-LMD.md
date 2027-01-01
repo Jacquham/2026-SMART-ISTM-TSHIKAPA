@@ -65,7 +65,7 @@ Cet exemple reprend l'UE PSS1111 et ses quatre EC de la maquette ministérielle,
 }
 ```
 
-**Important :** la maquette ne donne pas de code distinct aux EC de cet exemple. Le moteur d'import génère donc des identifiants techniques internes à partir du code UE et du rang de l'EC (par exemple `PSS1111-EC1`). Ces identifiants ne sont pas des codes ministériels officiels et doivent être affichés comme tels.
+**Important :** la maquette ne donne pas de code distinct aux EC de cet exemple. Le moteur d'import génère donc un identifiant technique interne unique par programme, UE et rang d'EC (préfixe `I-`). Cet identifiant n'est pas un code ministériel officiel. Ces identifiants ne sont pas des codes ministériels officiels et doivent être affichés comme tels.
 
 ## Sécurité et intégrité de l'import
 
