@@ -6,7 +6,7 @@ type UeImport = {
   code: string;
   intitule: string;
   credits: number;
-  ecs?: { code: string; intitule: string; credits: number }[];
+  ecs?: { code?: string; intitule: string; credits: number }[];
 };
 
 type MaquetteImport = {
@@ -57,7 +57,7 @@ export default function ImportMaquette({ programmeId, onImport }: Props) {
           throw new Error('La liste des EC de l’UE ' + ue.code + ' doit être un tableau.');
         }
         (ue.ecs ?? []).forEach((ec, ecIndex) => {
-          if (!ec.code || !ec.intitule || !Number.isFinite(ec.credits)) {
+          if (!ec.intitule || !Number.isFinite(ec.credits)) {
             throw new Error('EC n°' + (ecIndex + 1) + ' de l’UE ' + ue.code + ' : code, intitulé et crédits sont obligatoires.');
           }
         });
