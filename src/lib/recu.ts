@@ -44,7 +44,7 @@ export function imprimerRecu(paiement: Paiement, frais: FraisLigne, etudiant: st
   const fenetre = window.open('', '_blank');
   if (!fenetre) return;
 
-  const logo = `${window.location.origin}${import.meta.env.BASE_URL}icon-512.png`;
+  const logo = `${window.location.origin}${import.meta.env.BASE_URL}logo-istm-tshikapa.png`;
   const exemplaires = Array.from({ length: 4 }, () =>
     construireRecu(paiement, frais, etudiant, logo),
   ).join('');
