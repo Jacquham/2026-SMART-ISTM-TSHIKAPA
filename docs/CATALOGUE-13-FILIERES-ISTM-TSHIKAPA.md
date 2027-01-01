@@ -5,7 +5,7 @@ Ce catalogue conserve les 13 choix institutionnels arrêtés pour SMART-ISTM-T'P
 | N° | Libellé retenu à l'ISTM-Tshikapa | Correspondance dans la maquette officielle | Cycle / observation |
 |---:|---|---|---|
 | 1 | Sciences infirmières — Soins généraux | Licence en Sciences infirmières, parcours Soins généraux | Licence |
-| 2 | ANESTHÉSIE-RÉANIMATION (TAR) | Licence en Sciences infirmières, parcours Soins en anesthésie et réanimation | Licence ; conserver le code local TAR |
+| 2 | ANESTHÉSIE-RÉANIMATION (TAR) | Licence en Sciences infirmières, parcours Soins en anesthésie et réanimation | Licence ; conserver le code local TAR. **Import suspendu** : dans le PDF stabilisé, le bloc titré « Anesthésie et réanimation » contient des contenus d'ophtalmologie dans les premiers semestres, puis des contenus d'anesthésie plus loin. Vérification CPE nécessaire avant import.
 | 3 | Sciences infirmières — Soins en pédiatrie | Licence en Sciences infirmières, parcours Pédiatrie | Licence |
 | 4 | Sciences infirmières — Anesthésie et réanimation | Maîtrise en Anesthésie et Réanimation (MARE) | Master ; distinct du parcours Licence TAR |
 | 5 | Sciences infirmières — Enseignement et administration en soins infirmiers | Licence en Sciences infirmières, parcours Enseignement et administration des services infirmiers | Licence ; le Master EASI est un programme distinct |
@@ -20,7 +20,7 @@ Ce catalogue conserve les 13 choix institutionnels arrêtés pour SMART-ISTM-T'P
 
 ## Règles de correspondance
 
-- Ne jamais fusionner les lignes 2 et 4 : la ligne 2 correspond au parcours de Licence en anesthésie-réanimation (TAR) ; la ligne 4 correspond à la Maîtrise/Master en Anesthésie et Réanimation (MARE).
+- Ne jamais fusionner les lignes 2 et 4 : la ligne 2 correspond au parcours de Licence en anesthésie-réanimation (TAR) ; la ligne 4 correspond à la Maîtrise/Master en Anesthésie et Réanimation (MARE).\n- Le PDF stabilisé du 05/03/2022 présente une incohérence dans le bloc « Parcours : Anesthésie et Réanimation » : plusieurs enseignements de ses premiers semestres sont explicitement ophtalmologiques, tandis que le bloc ultérieur comprend des EC d'anesthésie-réanimation. Ne pas importer ce parcours de Licence automatiquement avant confirmation de la CPE ou obtention d'une version corrigée.
 - Conserver séparément les codes institutionnels locaux et les codes officiels de la maquette.
 - La ligne 5 correspond au parcours de Licence EASI. Le Master EASI décrit dans la maquette ministérielle ne doit pas être ajouté automatiquement comme une quatorzième filière.
 - Les parcours/mentions absents de ce catalogue ne doivent pas être importés dans l'offre ISTM-Tshikapa par simple présence dans le PDF ministériel.
