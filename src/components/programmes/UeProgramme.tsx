@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { supabase } from '../../lib/supabase';
 import { COLONNES_UE, CREDITS_PAR_SEMESTRE, totalHeures } from './types';
 import type { Programme, UniteEnseignement } from './types';
+import GestionEc from './GestionEc';
 
 type Props = {
   programme: Programme;
@@ -217,6 +218,7 @@ export default function UeProgramme({ programme, modifiable, onChange }: Props) 
                         </div>
                       )}
                     </div>
+                    <GestionEc programme={programme} ue={u} modifiable={modifiable} />
                   </li>
                 ))}
               </ul>
