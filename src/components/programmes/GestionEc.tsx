@@ -278,13 +278,15 @@ export default function GestionEc({ programme, ue, modifiable }: Props) {
             {edition.id ? 'Modifier l’EC' : 'Nouvel élément constitutif'}
           </p>
           <label className="block text-sm font-medium text-slate-700">
-            Code
+            Code / identifiant interne
             <input
               className={champ}
               maxLength={30}
+              placeholder="Code officiel ou identifiant interne"
               value={edition.code}
               onChange={(e) => setEdition({ ...edition, code: e.target.value })}
             />
+            <span className="mt-1 block text-xs font-normal text-slate-500">Si la maquette ne code pas l’EC, utilisez un identifiant interne clairement distinct du code ministériel.</span>
           </label>
           <label className="block text-sm font-medium text-slate-700">
             Intitulé
