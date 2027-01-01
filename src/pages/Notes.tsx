@@ -4,6 +4,30 @@ import { useAuth } from '../lib/auth';
 import NotesCours from '../components/notes/NotesCours';
 import { COLONNES_COURS_NOTES, type CoursRef } from '../components/notes/types';
 
+type EtudiantOption = {
+  id: string;
+  matricule: string;
+  nom: string;
+  prenom: string;
+  promotion: string;
+  annee_academique: string;
+};
+
+type LigneReleveUE = {
+  etudiant_id: string;
+  ue_id: string;
+  code_ue: string;
+  intitule_ue: string;
+  semestre: number;
+  promotion: string;
+  annee_academique: string;
+  moyenne_ue: number | null;
+  resultat_ue: 'en_attente' | 'valide' | 'non_valide';
+  credits_ue: number;
+  nombre_ec: number;
+  nombre_ec_valides: number;
+};
+
 const champ = 'w-full rounded-lg border border-navy-200 bg-white px-3 py-2.5 text-base text-slate-900';
 
 export default function Notes() {
@@ -12,6 +36,11 @@ export default function Notes() {
   const [choisi, setChoisi] = useState<CoursRef | null>(null);
   const [recherche, setRecherche] = useState('');
   const [promotion, setPromotion] = useState('');
+  const [etudiants, setEtudiants] = useState<EtudiantOption[]>([]);
+  const [etudiantId, setEtudiantId] = useState('');
+  const [releve, setReleve] = useState<LigneReleveUE[]>([]);
+  const [chargementReleve, setChargementReleve] = useState(false);
+  const [erreurReleve, setErreurReleve] = useState<string | null>(null);
 
   const estJury = aRole('president_jury');
   const peutSaisir = aRole('sgac') || aRole('chef_section');
@@ -27,15 +56,47 @@ export default function Notes() {
       .order('promotion')
       .order('code')
       .then(({ data }) => setCours((data as CoursRef[] | null) ?? []));
+
+    supabase
+      .from('etudiants')
+      .select('id, matricule, nom, prenom, promotion, annee_academique')
+      .order('nom')
+      .then(({ data, error }) => {
+        if (!error) setEtudiants((data as EtudiantOption[] | null) ?? []);
+      });
   }, [autorise]);
 
-  const promotions = useMemo(() => Array.from(new Set(cours.map((c) => c.promotion))).sort(), [cours]);
+  useEffect(() => {
+    let actif = true;
+    if (!etudiantId) {
+      setReleve([]);
+      setErreurReleve(null);
+      return;
+    }
+    setChargementReleve(true);
+    setErreurReleve(null);
+    supabase.rpc('releve_ue_etudiant', { p_etudiant: etudiantId }).then(({ data, error }) => {
+      if (!actif) return;
+      if (error) {
+        setErreurReleve(error.message);
+        setReleve([]);
+      } else {
+        setReleve((data as LigneReleveUE[] | null) ?? []);
+      }
+      setChargementReleve(false);
+    });
+    return () => {
+      actif = false;
+    };
+  }, [etudiantId]);
 
+  const promotions = useMemo(() => Array.from(new Set(cours.map((c) => c.promotion))).sort(), [cours]);
   const filtres = cours.filter((c) => {
     if (promotion && c.promotion !== promotion) return false;
     const q = recherche.trim().toLowerCase();
     return !q || `${c.code} ${c.intitule}`.toLowerCase().includes(q);
   });
+  const etudiantChoisi = etudiants.find((e) => e.id === etudiantId);
 
   if (!autorise) {
     return (
@@ -54,8 +115,51 @@ export default function Notes() {
         <p className="text-xs font-semibold uppercase tracking-wide text-gold-400">Espace académique</p>
         <h1 className="mt-1 text-2xl font-bold text-white">Notes de cours</h1>
         <p className="mt-1 text-sm text-navy-100">
-          Le chef de section saisit, le président du jury valide. Une note validée est verrouillée.
+          Les notes sont saisies et validées au niveau EC. Le résultat académique est calculé au niveau UE.
         </p>
+      </section>
+
+      <section className="card space-y-3 p-4">
+        <div>
+          <h2 className="font-semibold text-navy-800">Relevé académique par UE</h2>
+          <p className="text-xs text-slate-500">La moyenne UE est pondérée par les crédits des EC. Une UE reste en attente tant que tous ses EC actifs ne sont pas validés.</p>
+        </div>
+        <select aria-label="Choisir un étudiant pour le relevé UE" value={etudiantId} onChange={(ev) => setEtudiantId(ev.target.value)} className={champ}>
+          <option value="">Sélectionner un étudiant…</option>
+          {etudiants.map((e) => (
+            <option key={e.id} value={e.id}>{e.matricule} — {e.prenom} {e.nom}</option>
+          ))}
+        </select>
+        {etudiantChoisi && (
+          <p className="text-xs text-slate-500">
+            {etudiantChoisi.promotion} · {etudiantChoisi.annee_academique}
+          </p>
+        )}
+        {chargementReleve && <p className="text-sm text-slate-500">Calcul du relevé…</p>}
+        {erreurReleve && <p role="alert" className="text-sm text-red-600">Impossible de charger le relevé UE : {erreurReleve}</p>}
+        {etudiantId && !chargementReleve && !erreurReleve && releve.length === 0 && (
+          <p className="text-sm text-slate-500">Aucune UE active rattachée à cet étudiant pour son année et sa promotion.</p>
+        )}
+        {releve.length > 0 && (
+          <div className="space-y-2">
+            {releve.map((ue) => (
+              <div key={ue.ue_id} className="rounded-lg border border-slate-200 p-3">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <p className="font-semibold text-navy-800">{ue.code_ue} — {ue.intitule_ue}</p>
+                    <p className="text-xs text-slate-500">Semestre {ue.semestre} · {ue.nombre_ec_valides}/{ue.nombre_ec} EC validés · {ue.credits_ue} crédit(s) UE</p>
+                  </div>
+                  <span className={ue.resultat_ue === 'valide' ? 'badge-ok' : ue.resultat_ue === 'non_valide' ? 'badge-alerte' : 'badge-attente'}>
+                    {ue.resultat_ue === 'valide' ? 'Validée' : ue.resultat_ue === 'non_valide' ? 'Non validée' : 'En attente'}
+                  </span>
+                </div>
+                <p className="mt-2 text-sm text-slate-700">
+                  Moyenne UE : <strong>{ue.moyenne_ue === null ? '—' : `${Number(ue.moyenne_ue).toFixed(2)} / 20`}</strong>
+                </p>
+              </div>
+            ))}
+          </div>
+        )}
       </section>
 
       {choisi && (
@@ -63,6 +167,7 @@ export default function Notes() {
       )}
 
       <section className="space-y-3">
+        <h2 className="font-semibold text-navy-800">Saisie et validation des notes par EC</h2>
         <input
           type="search"
           aria-label="Rechercher un cours"
@@ -74,9 +179,7 @@ export default function Notes() {
         <select aria-label="Promotion" value={promotion} onChange={(ev) => setPromotion(ev.target.value)} className={champ}>
           <option value="">Toutes les promotions</option>
           {promotions.map((p) => (
-            <option key={p} value={p}>
-              {p}
-            </option>
+            <option key={p} value={p}>{p}</option>
           ))}
         </select>
         <ul className="space-y-2">
@@ -94,8 +197,7 @@ export default function Notes() {
                 <p className="font-semibold text-navy-800">{c.intitule}</p>
                 <p className="text-xs text-slate-500">{c.ue_id ? `UE : ${c.ue?.code ?? 'UE rattachée'} — ${c.ue?.intitule ?? ''}` : 'Cours historique hors UE'}</p>
                 <p className="text-xs text-slate-500">
-                  <span className="font-mono text-navy-700">{c.code}</span> · {c.promotion} · {c.semestre} ·{' '}
-                  {c.annee_academique}
+                  <span className="font-mono text-navy-700">{c.code}</span> · {c.promotion} · {c.semestre} · {c.annee_academique}
                 </p>
               </button>
             </li>
@@ -104,4 +206,4 @@ export default function Notes() {
       </section>
     </div>
   );
-        }
+}
