@@ -58,12 +58,8 @@ begin
      or jsonb_typeof(p_maquette->'ues') <> 'array' then
     raise exception 'Format JSON invalide : un tableau "ues" est obligatoire.';
   end if;
-  if exists (
-    select 1 from public.programme_ue
-     where programme_id = p_programme_id
-       and actif = true
-  ) then
-    raise exception 'Ce programme contient déjà des UE actives. L''import intégral est refusé pour éviter les doublons.';
+  if jsonb_array_length(p_maquette->'ues') = 0 then
+    raise exception 'Le tableau "ues" ne peut pas être vide.';
   end if;
 
   v_promotion_prefix := case lower(v_programme.grade)
