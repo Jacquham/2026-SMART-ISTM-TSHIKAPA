@@ -103,11 +103,11 @@ export default function GestionEc({ programme, ue, modifiable }: Props) {
       return;
     }
     if (!Number.isFinite(edition.credits) || edition.credits < 0 || edition.credits > 30) {
-      setErreur('Les crédits doivent être un entier compris entre 0 et 30.');
+      setErreur('Les crédits doivent être compris entre 0 et 30, décimales autorisées.');
       return;
     }
     if ([edition.heures_cm, edition.heures_td, edition.heures_tp, edition.heures_tpe].some((h) => h !== null && (!Number.isFinite(h) || h < 0))) {
-      setErreur('Les heures CM, TD et TP doivent être des entiers positifs ou nuls.');
+      setErreur('Les heures doivent être des nombres positifs ou nuls.');
       return;
     }
 
@@ -189,12 +189,13 @@ export default function GestionEc({ programme, ue, modifiable }: Props) {
   const tpeConnu = ue.heures_tpe !== null;
   const totalTpeEc = elements.reduce((total, ec) => total + (ec.heures_tpe ?? 0), 0);
   const tpeEcComplet = elements.every((ec) => ec.heures_tpe !== null);
+  const egal = (a: number, b: number) => Math.abs(a - b) < 0.005;
   const ecConformes =
-    totalCreditsEc === ue.credits &&
-    totalCm === ue.heures_cm &&
-    totalTd === ue.heures_td &&
-    totalTp === ue.heures_tp &&
-    (!tpeConnu || (tpeEcComplet && totalTpeEc === ue.heures_tpe));
+    egal(totalCreditsEc, ue.credits) &&
+    egal(totalCm, ue.heures_cm) &&
+    egal(totalTd, ue.heures_td) &&
+    egal(totalTp, ue.heures_tp) &&
+    (!tpeConnu || (tpeEcComplet && egal(totalTpeEc, ue.heures_tpe ?? 0)));
 
   return (
     <div className="mt-3 rounded-md border border-slate-200 bg-slate-50 p-3">
@@ -320,6 +321,11 @@ export default function GestionEc({ programme, ue, modifiable }: Props) {
               TP (h)
               <input type="number" min={0} step="0.25" className={champ} value={edition.heures_tp}
                 onChange={(e) => setEdition({ ...edition, heures_tp: Number(e.target.value) || 0 })} />
+            </label>
+            <label className="block text-sm font-medium text-slate-700">
+              TPE (h, facultatif)
+              <input type="number" min={0} step="0.25" className={champ} value={edition.heures_tpe ?? ''}
+                onChange={(e) => setEdition({ ...edition, heures_tpe: e.target.value === '' ? null : Number(e.target.value) })} />
             </label>
           </div>
           <p className="text-xs text-slate-500">Volume total calculé automatiquement : {edition.heures_cm + edition.heures_td + edition.heures_tp} h.</p>
