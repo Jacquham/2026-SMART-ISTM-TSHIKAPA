@@ -55,7 +55,7 @@ as $function$
     end,
     pu.credits,
     count(c.id)::integer,
-    count(n.id) filter (where n.statut = 'validee')::integer
+    (count(n.id) filter (where n.statut = 'validee'))::integer
   from public.etudiants e
   join public.cours c
     on c.section_id = e.section_id
