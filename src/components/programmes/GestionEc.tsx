@@ -178,6 +178,16 @@ export default function GestionEc({ programme, ue, modifiable }: Props) {
 
   if (chargement) return <p className="mt-2 text-xs text-slate-500">Chargement des EC…</p>;
 
+  const totalCreditsEc = elements.reduce((total, ec) => total + (ec.credits ?? 0), 0);
+  const totalCm = elements.reduce((total, ec) => total + ec.heures_cm, 0);
+  const totalTd = elements.reduce((total, ec) => total + ec.heures_td, 0);
+  const totalTp = elements.reduce((total, ec) => total + ec.heures_tp, 0);
+  const ecConformes =
+    totalCreditsEc === ue.credits &&
+    totalCm === ue.heures_cm &&
+    totalTd === ue.heures_td &&
+    totalTp === ue.heures_tp;
+
   return (
     <div className="mt-3 rounded-md border border-slate-200 bg-slate-50 p-3">
       <div className="flex items-center justify-between gap-2">
@@ -188,9 +198,10 @@ export default function GestionEc({ programme, ue, modifiable }: Props) {
       </div>
 
       {elements.length > 0 && (
-        <p className="mt-2 text-xs text-slate-600">
-          Total EC : {elements.reduce((total, ec) => total + (ec.credits ?? 0), 0)} crédit(s) · {elements.reduce((total, ec) => total + (ec.volume_horaire ?? 0), 0)} h (CM {elements.reduce((total, ec) => total + ec.heures_cm, 0)}, TD {elements.reduce((total, ec) => total + ec.heures_td, 0)}, TP {elements.reduce((total, ec) => total + ec.heures_tp, 0)})
-          {' '}— UE : {ue.credits} crédit(s) · {ue.heures_cm + ue.heures_td + ue.heures_tp} h (CM {ue.heures_cm}, TD {ue.heures_td}, TP {ue.heures_tp})
+        <p className={`mt-2 text-xs ${ecConformes ? 'text-green-700' : 'text-amber-700'}`}>
+          Total EC : {totalCreditsEc} crédit(s) · CM {totalCm}, TD {totalTd}, TP {totalTp}
+          {' '}— UE : {ue.credits} crédit(s) · CM {ue.heures_cm}, TD {ue.heures_td}, TP {ue.heures_tp}
+          {' '}· {ecConformes ? 'Totaux concordants' : 'Totaux à harmoniser'}
         </p>
       )}
       {elements.length === 0 ? (
