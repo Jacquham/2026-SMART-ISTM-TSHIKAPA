@@ -83,11 +83,11 @@ export default function UeProgramme({ programme, modifiable, onChange }: Props) 
       return;
     }
     if (!Number.isFinite(edition.credits) || edition.credits < 0 || edition.credits > CREDITS_PAR_SEMESTRE) {
-      setErreur(`Les crédits doivent être un entier de 0 à ${CREDITS_PAR_SEMESTRE}.`);
+      setErreur(`Les crédits doivent être compris entre 0 et ${CREDITS_PAR_SEMESTRE}, décimales autorisées.`);
       return;
     }
     if ([edition.heures_cm, edition.heures_td, edition.heures_tp, edition.heures_tpe].some((h) => h !== null && (!Number.isFinite(h) || h < 0))) {
-      setErreur('Les heures doivent être des entiers positifs ou nuls.');
+      setErreur('Les heures doivent être des nombres positifs ou nuls.');
       return;
     }
 
