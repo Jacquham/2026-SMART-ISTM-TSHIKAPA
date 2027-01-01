@@ -67,6 +67,9 @@ as $function$
   join public.programme_ue pu
     on pu.id = c.ue_id
    and pu.actif = true
+  join public.programmes p
+    on p.id = pu.programme_id
+   and p.statut = 'valide'
   left join public.notes n
     on n.cours_id = c.id
    and n.etudiant_id = e.id
