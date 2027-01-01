@@ -45,7 +45,22 @@ begin
     return old;
   end if;
 
+  if tg_op = 'UPDATE' and old.ue_id is not null
+     and new.ue_id is distinct from old.ue_id then
+    raise exception 'Un EC ne peut pas être détaché ou déplacé vers une autre UE.';
+  end if;
+
   if new.ue_id is null then
+    return new;
+  end if;
+
+  -- Les changements purement opérationnels du statut du cours restent possibles.
+  if tg_op = 'UPDATE'
+     and row(new.code, new.intitule, new.section_id, new.promotion, new.semestre,
+             new.annee_academique, new.credits, new.volume_horaire, new.ue_id, new.actif)
+         is not distinct from
+         row(old.code, old.intitule, old.section_id, old.promotion, old.semestre,
+             old.annee_academique, old.credits, old.volume_horaire, old.ue_id, old.actif) then
     return new;
   end if;
 
