@@ -5,6 +5,7 @@ import {
   type FraisLigne,
   type Paiement,
 } from '../components/finances/types';
+import { construireEnteteInstitutionnel } from './enteteInstitutionnel';
 
 const echapper = (texte: string): string =>
   texte.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -18,15 +19,7 @@ function construireRecu(paiement: Paiement, frais: FraisLigne, etudiant: string,
       : '';
   return (
     `<section class="recu">
-      <header class="entete">
-        <img class="logo" src="${echapper(logo)}" alt="Logo ISTM-Tshikapa">
-        <div class="institution">
-          <div class="pays">RÉPUBLIQUE DÉMOCRATIQUE DU CONGO</div>
-          <div class="ministere">Enseignement supérieur, universitaire, recherche scientifique et innovation</div>
-          <div class="nom-institut">INSTITUT SUPÉRIEUR DES TECHNIQUES MÉDICALES DE TSHIKAPA</div>
-          <div class="sigle">ISTM-TSHIKAPA · B.P. 18 – TSHIKAPA</div>
-        </div>
-      </header>
+      ${construireEnteteInstitutionnel(logo)}
       <div class="titre-ligne"><h2>REÇU DE PAIEMENT</h2><strong>N° ${echapper(paiement.reference_recu)}</strong></div>
       ${annule}
       <table class="details">
