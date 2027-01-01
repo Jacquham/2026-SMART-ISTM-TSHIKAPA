@@ -21,7 +21,7 @@ export default function Notes() {
     if (!autorise) return;
     supabase
       .from('cours')
-      .select(COLONNES_COURS_NOTES)
+      .select(`${COLONNES_COURS_NOTES}, ue_id, programme_ue(code, intitule)`)
       .eq('actif', true)
       .order('annee_academique', { ascending: false })
       .order('promotion')
@@ -92,6 +92,7 @@ export default function Notes() {
                 className="card w-full p-3 text-left hover:border-navy-300"
               >
                 <p className="font-semibold text-navy-800">{c.intitule}</p>
+                <p className="text-xs text-slate-500">{c.ue_id ? `UE : ${c.ue?.code ?? 'UE rattachée'} — ${c.ue?.intitule ?? ''}` : 'Cours historique hors UE'}</p>
                 <p className="text-xs text-slate-500">
                   <span className="font-mono text-navy-700">{c.code}</span> · {c.promotion} · {c.semestre} ·{' '}
                   {c.annee_academique}
