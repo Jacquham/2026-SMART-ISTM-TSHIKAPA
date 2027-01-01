@@ -99,7 +99,7 @@ function construire(id: Identite, lignes: LigneReleve[], logo: string | null): s
 export function imprimerBulletin(id: Identite, lignes: LigneReleve[]): void {
   const fenetre = window.open('', '_blank');
   if (!fenetre) return;
-  const logo = `${window.location.origin}${import.meta.env.BASE_URL}icon-512.png`;
+  const logo = `${window.location.origin}${import.meta.env.BASE_URL}logo-istm-tshikapa.png`;
   fenetre.document.write(construire(id, lignes, logo));
   fenetre.document.close();
   fenetre.focus();
