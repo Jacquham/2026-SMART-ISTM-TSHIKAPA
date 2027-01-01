@@ -17,6 +17,9 @@ type ElementConstitutif = {
   annee_academique: string;
   credits: number | null;
   volume_horaire: number | null;
+  heures_cm: number;
+  heures_td: number;
+  heures_tp: number;
 };
 
 type Edition = {
@@ -24,7 +27,9 @@ type Edition = {
   code: string;
   intitule: string;
   credits: number;
-  heures: number;
+  heures_cm: number;
+  heures_td: number;
+  heures_tp: number;
 };
 
 const champ =
@@ -35,7 +40,9 @@ const vide = (): Edition => ({
   code: '',
   intitule: '',
   credits: 0,
-  heures: 0,
+  heures_cm: 0,
+  heures_td: 0,
+  heures_tp: 0,
 });
 
 function promotionPour(programme: Programme, semestre: number): string {
@@ -64,7 +71,7 @@ export default function GestionEc({ programme, ue, modifiable }: Props) {
   const charger = useCallback(async () => {
     const { data, error } = await supabase
       .from('cours')
-      .select('id, code, intitule, promotion, semestre, annee_academique, credits, volume_horaire')
+      .select('id, code, intitule, promotion, semestre, annee_academique, credits, volume_horaire, heures_cm, heures_td, heures_tp')
       .eq('ue_id', ue.id)
       .eq('actif', true)
       .order('code');
@@ -96,8 +103,8 @@ export default function GestionEc({ programme, ue, modifiable }: Props) {
       setErreur('Les crédits doivent être un entier compris entre 0 et 30.');
       return;
     }
-    if (!Number.isInteger(edition.heures) || edition.heures < 0) {
-      setErreur('Le volume horaire doit être un entier positif ou nul.');
+    if ([edition.heures_cm, edition.heures_td, edition.heures_tp].some((h) => !Number.isInteger(h) || h < 0)) {
+      setErreur('Les heures CM, TD et TP doivent être des entiers positifs ou nuls.');
       return;
     }
 
@@ -106,7 +113,10 @@ export default function GestionEc({ programme, ue, modifiable }: Props) {
       code: edition.code.trim().toUpperCase(),
       intitule: edition.intitule.trim(),
       credits: edition.credits,
-      volume_horaire: edition.heures,
+      heures_cm: edition.heures_cm,
+      heures_td: edition.heures_td,
+      heures_tp: edition.heures_tp,
+      volume_horaire: edition.heures_cm + edition.heures_td + edition.heures_tp,
     };
 
     let error: { code: string; message: string } | null = null;
@@ -179,8 +189,8 @@ export default function GestionEc({ programme, ue, modifiable }: Props) {
 
       {elements.length > 0 && (
         <p className="mt-2 text-xs text-slate-600">
-          Total EC : {elements.reduce((total, ec) => total + (ec.credits ?? 0), 0)} crédit(s) · {elements.reduce((total, ec) => total + (ec.volume_horaire ?? 0), 0)} h
-          {' '}— UE : {ue.credits} crédit(s) · {ue.heures_cm + ue.heures_td + ue.heures_tp} h
+          Total EC : {elements.reduce((total, ec) => total + (ec.credits ?? 0), 0)} crédit(s) · {elements.reduce((total, ec) => total + (ec.volume_horaire ?? 0), 0)} h (CM {elements.reduce((total, ec) => total + ec.heures_cm, 0)}, TD {elements.reduce((total, ec) => total + ec.heures_td, 0)}, TP {elements.reduce((total, ec) => total + ec.heures_tp, 0)})
+          {' '}— UE : {ue.credits} crédit(s) · {ue.heures_cm + ue.heures_td + ue.heures_tp} h (CM {ue.heures_cm}, TD {ue.heures_td}, TP {ue.heures_tp})
         </p>
       )}
       {elements.length === 0 ? (
@@ -194,7 +204,7 @@ export default function GestionEc({ programme, ue, modifiable }: Props) {
                   <p className="text-xs font-medium text-slate-500">{ec.code}</p>
                   <p className="text-sm font-medium text-slate-800">{ec.intitule}</p>
                   <p className="text-xs text-slate-500">
-                    {ec.credits ?? 0} crédit(s) · {ec.volume_horaire ?? 0} h · {ec.promotion} · {ec.annee_academique}
+                    {ec.credits ?? 0} crédit(s) · {ec.volume_horaire ?? 0} h (CM {ec.heures_cm}, TD {ec.heures_td}, TP {ec.heures_tp}) · {ec.promotion} · {ec.annee_academique}
                   </p>
                 </div>
                 {modifiable && (
@@ -209,7 +219,9 @@ export default function GestionEc({ programme, ue, modifiable }: Props) {
                           code: ec.code,
                           intitule: ec.intitule,
                           credits: ec.credits ?? 0,
-                          heures: ec.volume_horaire ?? 0,
+                          heures_cm: ec.heures_cm ?? 0,
+                          heures_td: ec.heures_td ?? 0,
+                          heures_tp: ec.heures_tp ?? 0,
                         });
                       }}
                     >
@@ -261,29 +273,35 @@ export default function GestionEc({ programme, ue, modifiable }: Props) {
               onChange={(e) => setEdition({ ...edition, intitule: e.target.value })}
             />
           </label>
-          <div className="grid grid-cols-2 gap-3">
+          <label className="block text-sm font-medium text-slate-700">
+            Crédits
+            <input
+              type="number"
+              min={0}
+              max={30}
+              className={champ}
+              value={edition.credits}
+              onChange={(e) => setEdition({ ...edition, credits: Number(e.target.value) || 0 })}
+            />
+          </label>
+          <div className="grid grid-cols-3 gap-3">
             <label className="block text-sm font-medium text-slate-700">
-              Crédits
-              <input
-                type="number"
-                min={0}
-                max={30}
-                className={champ}
-                value={edition.credits}
-                onChange={(e) => setEdition({ ...edition, credits: Number(e.target.value) || 0 })}
-              />
+              CM (h)
+              <input type="number" min={0} className={champ} value={edition.heures_cm}
+                onChange={(e) => setEdition({ ...edition, heures_cm: Number(e.target.value) || 0 })} />
             </label>
             <label className="block text-sm font-medium text-slate-700">
-              Volume horaire
-              <input
-                type="number"
-                min={0}
-                className={champ}
-                value={edition.heures}
-                onChange={(e) => setEdition({ ...edition, heures: Number(e.target.value) || 0 })}
-              />
+              TD (h)
+              <input type="number" min={0} className={champ} value={edition.heures_td}
+                onChange={(e) => setEdition({ ...edition, heures_td: Number(e.target.value) || 0 })} />
+            </label>
+            <label className="block text-sm font-medium text-slate-700">
+              TP (h)
+              <input type="number" min={0} className={champ} value={edition.heures_tp}
+                onChange={(e) => setEdition({ ...edition, heures_tp: Number(e.target.value) || 0 })} />
             </label>
           </div>
+          <p className="text-xs text-slate-500">Volume total calculé automatiquement : {edition.heures_cm + edition.heures_td + edition.heures_tp} h.</p>
           <p className="text-xs text-slate-500">
             {promotionPour(programme, ue.semestre)} · S{ue.semestre} · {anneeAcademiquePour(programme, ue.semestre)}
           </p>
