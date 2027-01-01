@@ -35,7 +35,7 @@ export type EnseignantRef = {
 export type SectionRef = { id: string; intitule: string };
 
 export const COLONNES_COURS =
-  'id, code, intitule, section_id, promotion, semestre, annee_academique, credits, volume_horaire, statut';
+  'id, code, intitule, section_id, promotion, semestre, annee_academique, credits, volume_horaire, statut, ue_id, actif';
 
 export const LIBELLE_STATUT: Record<StatutCours, string> = {
   a_venir: 'À venir',
