@@ -1,0 +1,297 @@
+import { useCallback, useEffect, useState, type FormEvent } from 'react';
+import { supabase } from '../../lib/supabase';
+import type { Programme, UniteEnseignement } from './types';
+
+type Props = {
+  programme: Programme;
+  ue: UniteEnseignement;
+  modifiable: boolean;
+};
+
+type ElementConstitutif = {
+  id: string;
+  code: string;
+  intitule: string;
+  promotion: string;
+  semestre: string;
+  annee_academique: string;
+  credits: number | null;
+  volume_horaire: number | null;
+};
+
+type Edition = {
+  id: string | null;
+  code: string;
+  intitule: string;
+  credits: number;
+  heures: number;
+};
+
+const champ =
+  'mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm focus:border-navy-700 focus:outline-none';
+
+const vide = (): Edition => ({
+  id: null,
+  code: '',
+  intitule: '',
+  credits: 0,
+  heures: 0,
+});
+
+function promotionPour(programme: Programme, semestre: number): string {
+  const prefixes: Record<string, string> = {
+    graduat: 'G',
+    licence: 'L',
+    master: 'M',
+    doctorat: 'D',
+  };
+  const prefixe = prefixes[programme.grade] ?? 'L';
+  return `${prefixe}${Math.ceil(semestre / 2)}`;
+}
+
+function anneeAcademiquePour(programme: Programme, semestre: number): string {
+  const debut = programme.annee_debut + Math.floor((semestre - 1) / 2);
+  return `${debut}-${debut + 1}`;
+}
+
+export default function GestionEc({ programme, ue, modifiable }: Props) {
+  const [elements, setElements] = useState<ElementConstitutif[]>([]);
+  const [chargement, setChargement] = useState(true);
+  const [edition, setEdition] = useState<Edition | null>(null);
+  const [enCours, setEnCours] = useState(false);
+  const [erreur, setErreur] = useState<string | null>(null);
+
+  const charger = useCallback(async () => {
+    const { data, error } = await supabase
+      .from('cours')
+      .select('id, code, intitule, promotion, semestre, annee_academique, credits, volume_horaire')
+      .eq('ue_id', ue.id)
+      .eq('actif', true)
+      .order('code');
+    if (error) {
+      setErreur(error.message);
+    } else {
+      setElements((data ?? []) as ElementConstitutif[]);
+      setErreur(null);
+    }
+    setChargement(false);
+  }, [ue.id]);
+
+  useEffect(() => {
+    setChargement(true);
+    setEdition(null);
+    void charger();
+  }, [charger]);
+
+  const enregistrer = async (e: FormEvent) => {
+    e.preventDefault();
+    if (!edition) return;
+    setErreur(null);
+
+    if (!edition.code.trim() || !edition.intitule.trim()) {
+      setErreur('Renseignez le code et l’intitulé de l’EC.');
+      return;
+    }
+    if (!Number.isInteger(edition.credits) || edition.credits < 0 || edition.credits > 30) {
+      setErreur('Les crédits doivent être un entier compris entre 0 et 30.');
+      return;
+    }
+    if (!Number.isInteger(edition.heures) || edition.heures < 0) {
+      setErreur('Le volume horaire doit être un entier positif ou nul.');
+      return;
+    }
+
+    setEnCours(true);
+    const champs = {
+      code: edition.code.trim().toUpperCase(),
+      intitule: edition.intitule.trim(),
+      credits: edition.credits,
+      volume_horaire: edition.heures,
+    };
+
+    let error;
+    if (edition.id) {
+      ({ error } = await supabase.from('cours').update(champs).eq('id', edition.id));
+    } else {
+      ({ error } = await supabase.from('cours').insert({
+        ...champs,
+        section_id: programme.section_id,
+        promotion: promotionPour(programme, ue.semestre),
+        semestre: `S${ue.semestre}`,
+        annee_academique: anneeAcademiquePour(programme, ue.semestre),
+        ue_id: ue.id,
+        statut: 'a_venir',
+        actif: true,
+      }));
+    }
+    setEnCours(false);
+
+    if (error) {
+      setErreur(
+        error.code === '23505'
+          ? 'Ce code EC existe déjà pour cette section et cette année académique.'
+          : error.message,
+      );
+      return;
+    }
+
+    setEdition(null);
+    await charger();
+  };
+
+  const retirer = async (ec: ElementConstitutif) => {
+    if (!window.confirm(`Retirer l’EC « ${ec.code} – ${ec.intitule} » ? Il sera désactivé et conservé dans les données.`)) return;
+    setErreur(null);
+    const { error } = await supabase
+      .from('cours')
+      .update({ actif: false })
+      .eq('id', ec.id)
+      .eq('ue_id', ue.id);
+    if (error) {
+      setErreur(error.message);
+      return;
+    }
+    await charger();
+  };
+
+  if (chargement) return <p className="mt-2 text-xs text-slate-500">Chargement des EC…</p>;
+
+  return (
+    <div className="mt-3 rounded-md border border-slate-200 bg-slate-50 p-3">
+      <div className="flex items-center justify-between gap-2">
+        <p className="text-xs font-semibold uppercase tracking-wide text-slate-600">
+          Éléments constitutifs (EC)
+        </p>
+        <span className="text-xs text-slate-500">{elements.length} EC</span>
+      </div>
+
+      {elements.length === 0 ? (
+        <p className="mt-2 text-xs text-slate-500">Aucun EC enregistré pour cette UE.</p>
+      ) : (
+        <ul className="mt-2 divide-y divide-slate-200">
+          {elements.map((ec) => (
+            <li key={ec.id} className="py-2">
+              <div className="flex items-start justify-between gap-2">
+                <div className="min-w-0">
+                  <p className="text-xs font-medium text-slate-500">{ec.code}</p>
+                  <p className="text-sm font-medium text-slate-800">{ec.intitule}</p>
+                  <p className="text-xs text-slate-500">
+                    {ec.credits ?? 0} crédit(s) · {ec.volume_horaire ?? 0} h · {ec.promotion} · {ec.annee_academique}
+                  </p>
+                </div>
+                {modifiable && (
+                  <div className="flex shrink-0 gap-2 text-xs">
+                    <button
+                      type="button"
+                      className="font-medium text-navy-700"
+                      onClick={() => {
+                        setErreur(null);
+                        setEdition({
+                          id: ec.id,
+                          code: ec.code,
+                          intitule: ec.intitule,
+                          credits: ec.credits ?? 0,
+                          heures: ec.volume_horaire ?? 0,
+                        });
+                      }}
+                    >
+                      Modifier
+                    </button>
+                    <button type="button" className="font-medium text-red-600" onClick={() => retirer(ec)}>
+                      Retirer
+                    </button>
+                  </div>
+                )}
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+
+      {modifiable && !edition && (
+        <button
+          type="button"
+          className="mt-2 text-sm font-medium text-navy-700"
+          onClick={() => {
+            setErreur(null);
+            setEdition(vide());
+          }}
+        >
+          + Ajouter un EC
+        </button>
+      )}
+
+      {modifiable && edition && (
+        <form onSubmit={enregistrer} className="mt-3 space-y-3 rounded-md bg-white p-3">
+          <p className="text-sm font-semibold text-navy-700">
+            {edition.id ? 'Modifier l’EC' : 'Nouvel élément constitutif'}
+          </p>
+          <label className="block text-sm font-medium text-slate-700">
+            Code
+            <input
+              className={champ}
+              maxLength={30}
+              value={edition.code}
+              onChange={(e) => setEdition({ ...edition, code: e.target.value })}
+            />
+          </label>
+          <label className="block text-sm font-medium text-slate-700">
+            Intitulé
+            <input
+              className={champ}
+              value={edition.intitule}
+              onChange={(e) => setEdition({ ...edition, intitule: e.target.value })}
+            />
+          </label>
+          <div className="grid grid-cols-2 gap-3">
+            <label className="block text-sm font-medium text-slate-700">
+              Crédits
+              <input
+                type="number"
+                min={0}
+                max={30}
+                className={champ}
+                value={edition.credits}
+                onChange={(e) => setEdition({ ...edition, credits: Number(e.target.value) || 0 })}
+              />
+            </label>
+            <label className="block text-sm font-medium text-slate-700">
+              Volume horaire
+              <input
+                type="number"
+                min={0}
+                className={champ}
+                value={edition.heures}
+                onChange={(e) => setEdition({ ...edition, heures: Number(e.target.value) || 0 })}
+              />
+            </label>
+          </div>
+          <p className="text-xs text-slate-500">
+            {promotionPour(programme, ue.semestre)} · S{ue.semestre} · {anneeAcademiquePour(programme, ue.semestre)}
+          </p>
+          {erreur && <p role="alert" className="text-sm text-red-600">{erreur}</p>}
+          <div className="flex gap-2">
+            <button
+              type="submit"
+              disabled={enCours}
+              className="flex-1 rounded-md bg-navy-700 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50"
+            >
+              {enCours ? 'Enregistrement…' : 'Enregistrer'}
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setEdition(null);
+                setErreur(null);
+              }}
+              className="rounded-md border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700"
+            >
+              Annuler
+            </button>
+          </div>
+        </form>
+      )}
+      {erreur && !edition && <p role="alert" className="mt-2 text-sm text-red-600">{erreur}</p>}
+    </div>
+  );
+}
