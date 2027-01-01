@@ -7,6 +7,8 @@ export type CoursRef = {
   annee_academique: string;
   section_id: string;
   seuil_validation: number;
+  ue_id?: string | null;
+  ue?: { code: string; intitule: string } | null;
 };
 
 export type LigneNoteCours = {

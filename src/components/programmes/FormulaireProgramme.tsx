@@ -27,6 +27,13 @@ export default function FormulaireProgramme({ sections, onCree, onAnnuler }: Pro
   const [anneeDebut, setAnneeDebut] = useState(anneeCourante());
   const [duree, setDuree] = useState(6);
   const [description, setDescription] = useState('');
+  const [intituleOfficiel, setIntituleOfficiel] = useState('');
+  const [parcoursOfficiel, setParcoursOfficiel] = useState('');
+  const [anneeApplicationDebut, setAnneeApplicationDebut] = useState(2021);
+  const [anneeApplicationFin, setAnneeApplicationFin] = useState(2026);
+  const referenceMaquette = 'Maquettes des programmes de Licence et de Master — Domaine de Sciences de la Santé';
+  const versionMaquette = 'Version stabilisée du 05/03/2022';
+  const sourceMaquetteUrl = 'https://www.minesursi.gouv.cd/images/Domaine%20des%20Sciences%20de%20la%20Sant%C3%A9.pdf';
   const [enCours, setEnCours] = useState(false);
   const [erreur, setErreur] = useState<string | null>(null);
 
@@ -41,6 +48,11 @@ export default function FormulaireProgramme({ sections, onCree, onAnnuler }: Pro
 
     if (!code.trim() || !intitule.trim() || !sectionId) {
       setErreur('Renseignez le code, l\'intitulé et la section.');
+      return;
+    }
+
+    if (!Number.isInteger(anneeApplicationDebut) || !Number.isInteger(anneeApplicationFin) || anneeApplicationFin < anneeApplicationDebut) {
+      setErreur('La période d’application de la maquette est invalide.');
       return;
     }
 
@@ -62,6 +74,13 @@ export default function FormulaireProgramme({ sections, onCree, onAnnuler }: Pro
         annee_debut: anneeDebut,
         duree_semestres: duree,
         description: description.trim() || null,
+        intitule_officiel: intituleOfficiel.trim() || null,
+        parcours_officiel: parcoursOfficiel.trim() || null,
+        reference_maquette: referenceMaquette,
+        version_maquette: versionMaquette,
+        source_maquette_url: sourceMaquetteUrl,
+        annee_application_debut: anneeApplicationDebut,
+        annee_application_fin: anneeApplicationFin,
         statut: 'brouillon',
         cree_par: auth.user.id,
       })
@@ -154,6 +173,33 @@ export default function FormulaireProgramme({ sections, onCree, onAnnuler }: Pro
           onChange={(e) => setDuree(Number(e.target.value))}
         />
       </label>
+
+      <label className="block text-sm font-medium text-slate-700">
+        Intitulé officiel dans la maquette (facultatif)
+        <input className={champ} value={intituleOfficiel} onChange={(e) => setIntituleOfficiel(e.target.value)} />
+      </label>
+
+      <label className="block text-sm font-medium text-slate-700">
+        Parcours / mention officiel(le) (facultatif)
+        <input className={champ} value={parcoursOfficiel} onChange={(e) => setParcoursOfficiel(e.target.value)} />
+      </label>
+
+      <div className="rounded-md border border-slate-200 bg-slate-50 p-3">
+        <p className="text-sm font-semibold text-slate-700">Référence de la maquette officielle</p>
+        <p className="mt-1 text-xs text-slate-600">{referenceMaquette} · {versionMaquette}</p>
+        <p className="mt-1 text-xs text-slate-600">Source : Ministère ESURSI / Commission permanente des études.</p>
+        <div className="mt-2 grid grid-cols-2 gap-3">
+          <label className="block text-sm font-medium text-slate-700">
+            Application à partir de (année)
+            <input type="number" className={champ} min={2000} max={2100} value={anneeApplicationDebut} onChange={(e) => setAnneeApplicationDebut(Number(e.target.value))} />
+          </label>
+          <label className="block text-sm font-medium text-slate-700">
+            Jusqu'à (année, inclus)
+            <input type="number" className={champ} min={2000} max={2100} value={anneeApplicationFin} onChange={(e) => setAnneeApplicationFin(Number(e.target.value))} />
+          </label>
+        </div>
+        <p className="mt-1 text-xs text-slate-500">Exemple : 2026 correspond à l'année académique 2026-2027.</p>
+      </div>
 
       <label className="block text-sm font-medium text-slate-700">
         Description (facultatif)

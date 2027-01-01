@@ -10,7 +10,10 @@ export type Cours = {
   annee_academique: string;
   credits: number | null;
   volume_horaire: number | null;
+  heures_tpe: number | null;
   statut: StatutCours;
+  ue_id: string | null;
+  actif: boolean;
 };
 
 export type Affectation = {
@@ -35,7 +38,7 @@ export type EnseignantRef = {
 export type SectionRef = { id: string; intitule: string };
 
 export const COLONNES_COURS =
-  'id, code, intitule, section_id, promotion, semestre, annee_academique, credits, volume_horaire, statut';
+  'id, code, intitule, section_id, promotion, semestre, annee_academique, credits, volume_horaire, heures_cm, heures_td, heures_tp, heures_tpe, statut, ue_id, actif';
 
 export const LIBELLE_STATUT: Record<StatutCours, string> = {
   a_venir: 'À venir',

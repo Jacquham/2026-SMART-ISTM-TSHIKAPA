@@ -27,7 +27,7 @@ export default function CoursPage() {
 
   const charger = useCallback(async () => {
     const [c, a, e, s, r] = await Promise.all([
-      supabase.from('cours').select(COLONNES_COURS).order('promotion').order('code'),
+      supabase.from('cours').select(COLONNES_COURS).eq('actif', true).order('promotion').order('code'),
       supabase.from('affectations').select('id, cours_id, enseignant_id, heures, statut, motif, propose_par'),
       supabase.from('enseignants').select('id, matricule, nom, prenom, section_id, actif').order('nom'),
       supabase.from('sections').select('id, intitule').eq('actif', true).order('intitule'),

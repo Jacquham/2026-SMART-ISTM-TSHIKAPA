@@ -11,10 +11,18 @@ export type Programme = {
   description: string | null;
   statut: StatutProgramme;
   valide_le: string | null;
+  intitule_officiel: string | null;
+  parcours_officiel: string | null;
+  reference_maquette: string | null;
+  version_maquette: string | null;
+  source_maquette_url: string | null;
+  annee_application_debut: number | null;
+  annee_application_fin: number | null;
+  import_maquette_le: string | null;
 };
 
 export const COLONNES_PROGRAMME =
-  'id, code, section_id, grade, intitule, annee_debut, duree_semestres, description, statut, valide_le';
+  'id, code, section_id, grade, intitule, annee_debut, duree_semestres, description, statut, valide_le, intitule_officiel, parcours_officiel, reference_maquette, version_maquette, source_maquette_url, annee_application_debut, annee_application_fin, import_maquette_le';
 
 export type UniteEnseignement = {
   id: string;
@@ -26,13 +34,14 @@ export type UniteEnseignement = {
   heures_cm: number;
   heures_td: number;
   heures_tp: number;
+  heures_tpe: number | null;
   obligatoire: boolean;
   description: string | null;
   actif: boolean;
 };
 
 export const COLONNES_UE =
-  'id, programme_id, code, intitule, semestre, credits, heures_cm, heures_td, heures_tp, obligatoire, description, actif';
+  'id, programme_id, code, intitule, semestre, credits, heures_cm, heures_td, heures_tp, heures_tpe, obligatoire, description, actif';
 
 export type SupportCours = {
   id: string;

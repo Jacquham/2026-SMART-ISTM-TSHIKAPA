@@ -32,7 +32,7 @@ export default function TableauSection({ sectionId, sectionNom }: Props) {
       const [e, p, c, a] = await Promise.all([
         supabase.from('etudiants').select('promotion').eq('section_id', sectionId),
         supabase.from('enseignants').select('id').eq('section_id', sectionId).eq('actif', true),
-        supabase.from('cours').select('id, statut').eq('section_id', sectionId),
+        supabase.from('cours').select('id, statut').eq('section_id', sectionId).eq('actif', true),
         supabase.from('affectations').select('heures, statut, cours_id'),
       ]);
       if (!actif) return;

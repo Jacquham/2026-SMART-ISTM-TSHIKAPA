@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { supabase } from '../../lib/supabase';
 import { COLONNES_UE, CREDITS_PAR_SEMESTRE, totalHeures } from './types';
 import type { Programme, UniteEnseignement } from './types';
+import GestionEc from './GestionEc';
 
 type Props = {
   programme: Programme;
@@ -19,6 +20,7 @@ type Edition = {
   heures_cm: number;
   heures_td: number;
   heures_tp: number;
+  heures_tpe: number | null;
   obligatoire: boolean;
   description: string;
 };
@@ -40,6 +42,7 @@ const vide = (semestre: number): Edition => ({
   heures_cm: 0,
   heures_td: 0,
   heures_tp: 0,
+  heures_tpe: null,
   obligatoire: true,
   description: '',
 });
@@ -79,12 +82,12 @@ export default function UeProgramme({ programme, modifiable, onChange }: Props) 
       setErreur('Renseignez le code et l\'intitulé.');
       return;
     }
-    if (!Number.isInteger(edition.credits) || edition.credits < 0 || edition.credits > CREDITS_PAR_SEMESTRE) {
-      setErreur(`Les crédits doivent être un entier de 0 à ${CREDITS_PAR_SEMESTRE}.`);
+    if (!Number.isFinite(edition.credits) || edition.credits < 0 || edition.credits > CREDITS_PAR_SEMESTRE) {
+      setErreur(`Les crédits doivent être compris entre 0 et ${CREDITS_PAR_SEMESTRE}, décimales autorisées.`);
       return;
     }
-    if ([edition.heures_cm, edition.heures_td, edition.heures_tp].some((h) => !Number.isInteger(h) || h < 0)) {
-      setErreur('Les heures doivent être des entiers positifs ou nuls.');
+    if ([edition.heures_cm, edition.heures_td, edition.heures_tp, edition.heures_tpe].some((h) => h !== null && (!Number.isFinite(h) || h < 0))) {
+      setErreur('Les heures doivent être des nombres positifs ou nuls.');
       return;
     }
 
@@ -97,6 +100,7 @@ export default function UeProgramme({ programme, modifiable, onChange }: Props) 
       heures_cm: edition.heures_cm,
       heures_td: edition.heures_td,
       heures_tp: edition.heures_tp,
+      heures_tpe: edition.heures_tpe,
       obligatoire: edition.obligatoire,
       description: edition.description.trim() || null,
     };
@@ -185,7 +189,7 @@ export default function UeProgramme({ programme, modifiable, onChange }: Props) 
                         </p>
                         <p className="text-sm font-medium text-slate-800">{u.intitule}</p>
                         <p className="text-xs text-slate-500">
-                          {u.credits} crédits · {totalHeures(u)} h (CM {u.heures_cm}, TD {u.heures_td}, TP {u.heures_tp})
+                          {u.credits} crédits · {totalHeures(u)} h présentiel (CMI {u.heures_cm}, TD {u.heures_td}, TP {u.heures_tp}) · {u.heures_tpe === null ? 'TPE non précisé' : `TPE ${u.heures_tpe} h`}
                         </p>
                       </div>
                       {modifiable && (
@@ -204,6 +208,7 @@ export default function UeProgramme({ programme, modifiable, onChange }: Props) 
                                 heures_cm: u.heures_cm,
                                 heures_td: u.heures_td,
                                 heures_tp: u.heures_tp,
+                                heures_tpe: u.heures_tpe,
                                 obligatoire: u.obligatoire,
                                 description: u.description ?? '',
                               });
@@ -217,6 +222,7 @@ export default function UeProgramme({ programme, modifiable, onChange }: Props) 
                         </div>
                       )}
                     </div>
+                    <GestionEc programme={programme} ue={u} modifiable={modifiable} />
                   </li>
                 ))}
               </ul>
@@ -244,6 +250,7 @@ export default function UeProgramme({ programme, modifiable, onChange }: Props) 
                       type="number"
                       className={champ}
                       min={0}
+                      step="0.5"
                       max={CREDITS_PAR_SEMESTRE}
                       value={edition.credits}
                       onChange={(e) => setEdition({ ...edition, credits: nombre(e.target.value) })}
@@ -260,13 +267,14 @@ export default function UeProgramme({ programme, modifiable, onChange }: Props) 
                   />
                 </label>
 
-                <div className="grid grid-cols-3 gap-3">
+                <div className="grid grid-cols-2 gap-3">
                   <label className="block text-sm font-medium text-slate-700">
-                    CM (h)
+                    CMI (h)
                     <input
                       type="number"
                       className={champ}
                       min={0}
+                      step="0.25"
                       value={edition.heures_cm}
                       onChange={(e) => setEdition({ ...edition, heures_cm: nombre(e.target.value) })}
                     />
@@ -277,6 +285,7 @@ export default function UeProgramme({ programme, modifiable, onChange }: Props) 
                       type="number"
                       className={champ}
                       min={0}
+                      step="0.25"
                       value={edition.heures_td}
                       onChange={(e) => setEdition({ ...edition, heures_td: nombre(e.target.value) })}
                     />
@@ -287,9 +296,15 @@ export default function UeProgramme({ programme, modifiable, onChange }: Props) 
                       type="number"
                       className={champ}
                       min={0}
+                      step="0.25"
                       value={edition.heures_tp}
                       onChange={(e) => setEdition({ ...edition, heures_tp: nombre(e.target.value) })}
                     />
+                  </label>
+                  <label className="block text-sm font-medium text-slate-700">
+                    TPE (h, facultatif)
+                    <input type="number" min={0} step="0.25" className={champ} value={edition.heures_tpe ?? ''}
+                      onChange={(e) => setEdition({ ...edition, heures_tpe: e.target.value === '' ? null : Number(e.target.value) })} />
                   </label>
                 </div>
 

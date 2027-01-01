@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { supabase } from '../../lib/supabase';
 import SupportsUe from './SupportsUe';
 import UeProgramme from './UeProgramme';
+import ImportMaquette from './ImportMaquette';
 import {
   COLONNES_UE,
   LIBELLE_GRADE,
@@ -45,6 +46,7 @@ export default function DossierProgramme({ programme, section, estSgac, onRetour
   const [ues, setUes] = useState<UniteEnseignement[]>([]);
   const [enCours, setEnCours] = useState(false);
   const [erreur, setErreur] = useState<string | null>(null);
+  const [versionAffichage, setVersionAffichage] = useState(0);
 
   const chargerUes = useCallback(async () => {
     const { data, error } = await supabase
@@ -64,6 +66,61 @@ export default function DossierProgramme({ programme, section, estSgac, onRetour
   const changerStatut = async (statut: StatutProgramme, confirmation: string) => {
     if (!window.confirm(confirmation)) return;
     setErreur(null);
+
+    if (statut === 'valide') {
+      const { data: donneesUe, error: erreurUe } = await supabase
+        .from('programme_ue')
+        .select('id, semestre, credits, heures_cm, heures_td, heures_tp, heures_tpe')
+        .eq('programme_id', programme.id)
+        .eq('actif', true);
+      if (erreurUe) {
+        setErreur('Vérification des UE impossible : ' + erreurUe.message);
+        return;
+      }
+      const uesControlees = donneesUe ?? [];
+      for (let semestre = 1; semestre <= programme.duree_semestres; semestre += 1) {
+        const total = uesControlees
+          .filter((ue) => ue.semestre === semestre)
+          .reduce((somme, ue) => somme + Number(ue.credits), 0);
+        if (Math.abs(total - 30) >= 0.005) {
+          setErreur('Validation bloquée : le semestre ' + semestre + ' totalise ' + total + ' crédit(s), au lieu de 30.');
+          return;
+        }
+      }
+
+      const idsUe = uesControlees.map((ue) => ue.id);
+      if (idsUe.length > 0) {
+        const { data: ecs, error: erreurEc } = await supabase
+          .from('cours')
+          .select('ue_id, credits, heures_cm, heures_td, heures_tp, heures_tpe')
+          .in('ue_id', idsUe)
+          .eq('actif', true);
+        if (erreurEc) {
+          setErreur('Vérification des EC impossible : ' + erreurEc.message);
+          return;
+        }
+        for (const ue of uesControlees) {
+          const liste = (ecs ?? []).filter((ec) => ec.ue_id === ue.id);
+          if (liste.length === 0) continue;
+          const somme = (champ: 'credits' | 'heures_cm' | 'heures_td' | 'heures_tp' | 'heures_tpe') =>
+            liste.reduce((total, ec) => total + Number(ec[champ] ?? 0), 0);
+          const egal = (a: number, b: number) => Math.abs(a - b) < 0.005;
+          const conforme =
+            egal(somme('credits'), Number(ue.credits)) &&
+            egal(somme('heures_cm'), Number(ue.heures_cm)) &&
+            egal(somme('heures_td'), Number(ue.heures_td)) &&
+            egal(somme('heures_tp'), Number(ue.heures_tp)) &&
+            (ue.heures_tpe === null ||
+              (liste.every((ec) => ec.heures_tpe !== null) &&
+                egal(somme('heures_tpe'), Number(ue.heures_tpe))));
+          if (!conforme) {
+            setErreur('Validation bloquée : les totaux des EC ne correspondent pas à l’UE ' + ue.id + '.');
+            return;
+          }
+        }
+      }
+    }
+
     setEnCours(true);
     const { error } = await supabase.rpc('changer_statut_programme', {
       p_id: programme.id,
@@ -98,6 +155,19 @@ export default function DossierProgramme({ programme, section, estSgac, onRetour
           {programme.valide_le ? ` (validé le ${dateFr(programme.valide_le)})` : ''}
         </p>
         {programme.description && <p className="pt-1 text-sm text-slate-700">{programme.description}</p>}
+        {(programme.reference_maquette || programme.version_maquette) && (
+          <div className="mt-2 rounded-md bg-slate-50 p-3 text-xs text-slate-600">
+            <p className="font-semibold text-slate-700">Traçabilité de la maquette</p>
+            {programme.intitule_officiel && <p>Intitulé officiel : {programme.intitule_officiel}</p>}
+            {programme.parcours_officiel && <p>Parcours : {programme.parcours_officiel}</p>}
+            {programme.reference_maquette && <p>Référence : {programme.reference_maquette}</p>}
+            {programme.version_maquette && <p>Version : {programme.version_maquette}</p>}
+            {(programme.annee_application_debut !== null || programme.annee_application_fin !== null) && (
+              <p>Application : {programme.annee_application_debut ?? '…'} à {programme.annee_application_fin ?? 'en cours'}</p>
+            )}
+            {programme.source_maquette_url && <a className="mt-1 inline-block font-medium text-navy-700 underline" href={programme.source_maquette_url} target="_blank" rel="noreferrer">Consulter la maquette ministérielle</a>}
+          </div>
+        )}
 
         {estSgac && (
           <div className="flex flex-wrap gap-2 pt-2">
@@ -138,9 +208,21 @@ export default function DossierProgramme({ programme, section, estSgac, onRetour
         {erreur && <p className="pt-1 text-sm text-red-600">{erreur}</p>}
       </div>
 
+      {estSgac && programme.statut === 'brouillon' && (
+        <ImportMaquette
+          programmeId={programme.id}
+          onImport={async () => {
+            setVersionAffichage((v) => v + 1);
+            await chargerUes();
+            onChange();
+          }}
+        />
+      )}
+
       <section className="space-y-2">
         <h3 className="text-base font-semibold text-navy-700">Unités d'enseignement</h3>
         <UeProgramme
+          key={versionAffichage}
           programme={programme}
           modifiable={estSgac && programme.statut === 'brouillon'}
           onChange={() => {
