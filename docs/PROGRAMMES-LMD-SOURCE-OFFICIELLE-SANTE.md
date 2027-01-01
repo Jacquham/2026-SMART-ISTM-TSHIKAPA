@@ -30,6 +30,7 @@ La page d'accueil du ministère présente ce fichier dans la rubrique « Maquett
 - Conserver la source, la version et l'année d'application lors de toute intégration officielle.
 - Conserver les valeurs décimales des crédits et des heures ; ne pas les arrondir.\n- Enregistrer les TPE comme champ distinct et conserver NULL si la source ne les précise pas.\n- Faire vérifier les écarts entre les totaux UE et EC ; signaler les écarts sans altérer silencieusement la maquette.
 
-## Point de vigilance
+## Points de vigilance
 
-Le PDF ministériel est une source officielle de référence, mais sa couverture indique décembre 2021. Avant de l'utiliser comme base d'import pour une année académique donnée, vérifier sa concordance avec les instructions ministérielles applicables et la version effectivement en vigueur. Aucun programme ne doit être publié comme validé sur la seule base d'un import non contrôlé.
+- Le PDF ministériel stabilisé du 05/03/2022 présente une incohérence interne dans le bloc intitulé « Parcours : Anesthésie et Réanimation » : des enseignements d'ophtalmologie apparaissent dans les premiers semestres, alors que des enseignements d'anesthésie-réanimation apparaissent dans les semestres ultérieurs. Le parcours TAR ne doit pas être importé automatiquement avant vérification auprès de la CPE ou obtention d'une version corrigée.
+- Le PDF reste une source officielle de référence, mais sa date de stabilisation ne suffit pas à déterminer seule sa période d'application. Vérifier sa concordance avec les instructions ministérielles applicables. Aucun programme ne doit être publié comme validé sur la seule base d'un import non contrôlé.
