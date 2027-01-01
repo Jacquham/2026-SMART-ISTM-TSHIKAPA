@@ -7,7 +7,7 @@ Le module Programmes LMD accepte des fichiers JSON importés par le SGAC dans un
 - Métadonnées facultatives : `intitule_officiel`, `parcours_officiel`, `reference_maquette`, `version_maquette`, `source_maquette_url`, `annee_application_debut`, `annee_application_fin`.
 - `ues` : tableau obligatoire d'unités d'enseignement.
 - Chaque UE : `semestre`, `code`, `intitule`, `credits`, heures facultatives `heures_cm`, `heures_td`, `heures_tp`, `heures_tpe`, `obligatoire`, `description`, et tableau facultatif `ecs`.
-- Chaque EC : `code`, `intitule`, `credits`, heures `heures_cm`, `heures_td`, `heures_tp`, et `heures_tpe` facultatif.
+- Chaque EC : `intitule`, `credits`, `code` facultatif, heures `heures_cm`, `heures_td`, `heures_tp`, et `heures_tpe` facultatif.
 
 Les heures de présence correspondent aux colonnes CMI, TD et TP de la maquette. TPE reste `null)/non renseigné lorsque le document source ne le donne pas. Les nombres décimaux sont autorisés pour les crédits et les heures.
 
@@ -32,7 +32,6 @@ Cet exemple reprend l'UE PSS1111 et ses quatre EC de la maquette ministérielle,
       "credits": 10,
       "ecs": [
         {
-          "code": "PSS1111-EC1",
           "intitule": "Techniques générales des soins",
           "credits": 6,
           "heures_cm": 50,
@@ -40,7 +39,6 @@ Cet exemple reprend l'UE PSS1111 et ses quatre EC de la maquette ministérielle,
           "heures_tp": 10
         },
         {
-          "code": "PSS1111-EC2",
           "intitule": "Pathologie générale et terminologie",
           "credits": 2,
           "heures_cm": 15,
@@ -48,7 +46,6 @@ Cet exemple reprend l'UE PSS1111 et ses quatre EC de la maquette ministérielle,
           "heures_tp": 5
         },
         {
-          "code": "PSS1111-EC3",
           "intitule": "Pharmacologie générale",
           "credits": 1,
           "heures_cm": 10,
@@ -56,7 +53,6 @@ Cet exemple reprend l'UE PSS1111 et ses quatre EC de la maquette ministérielle,
           "heures_tp": 5
         },
         {
-          "code": "PSS1111-EC4",
           "intitule": "Relation d'aide 1",
           "credits": 1,
           "heures_cm": 5,
@@ -69,7 +65,7 @@ Cet exemple reprend l'UE PSS1111 et ses quatre EC de la maquette ministérielle,
 }
 ```
 
-**Important :** les codes EC suffixés `-EC1` à `-EC4` dans cet exemple sont des identifiants techniques de lot pour distinguer les quatre EC, car la maquette ne leur attribue pas de code distinct. Ils ne doivent pas être présentés comme des codes ministériels officiels.
+**Important :** la maquette ne donne pas de code distinct aux EC de cet exemple. Le moteur d'import génère donc des identifiants techniques internes à partir du code UE et du rang de l'EC (par exemple `PSS1111-EC1`). Ces identifiants ne sont pas des codes ministériels officiels et doivent être affichés comme tels.
 
 ## Sécurité et intégrité de l'import
 
