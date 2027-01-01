@@ -1,3 +1,5 @@
+begin;
+
 -- SMART-ISTM-T'PA — EC rattachés aux UE (migration additive)
 -- À examiner puis exécuter manuellement dans Supabase après validation.
 -- Ne supprime ni ne remplace aucune donnée existante.
@@ -122,3 +124,5 @@ create trigger proteger_ue_avec_ec
 
 -- Les cours historiques conservent ue_id = NULL et restent actifs.
 -- Les EC utilisent la table cours existante : les affectations et leur validation SGAC sont réutilisées.
+
+commit;
