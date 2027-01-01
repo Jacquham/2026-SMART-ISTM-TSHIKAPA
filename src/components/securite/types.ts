@@ -112,9 +112,9 @@ export const joursDepuis = (d: string): number =>
   Math.floor((Date.now() - new Date(`${d}T12:00:00`).getTime()) / 86400000);
 
 export const verifierMotDePasse = (mdp: string): string | null => {
-  if (mdp.length < 12) return 'Le mot de passe doit contenir au moins 12 caractères.';
-  if (!/[a-z]/.test(mdp) || !/[A-Z]/.test(mdp) || !/[0-9]/.test(mdp)) {
-    return 'Utilisez au moins une minuscule, une majuscule et un chiffre.';
+  if (mdp.length < 8) return 'Le mot de passe doit contenir au moins 8 caractères.';
+  if (!/[A-Za-z]/.test(mdp) || !/[0-9]/.test(mdp)) {
+    return 'Le mot de passe doit contenir au moins une lettre et un chiffre.';
   }
   return null;
 };
