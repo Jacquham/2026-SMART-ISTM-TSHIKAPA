@@ -41,6 +41,7 @@ export default function Notes() {
   const [releve, setReleve] = useState<LigneReleveUE[]>([]);
   const [chargementReleve, setChargementReleve] = useState(false);
   const [erreurReleve, setErreurReleve] = useState<string | null>(null);
+  const [versionReleve, setVersionReleve] = useState(0);
 
   const estJury = aRole('president_jury');
   const peutSaisir = aRole('sgac') || aRole('chef_section');
@@ -88,7 +89,7 @@ export default function Notes() {
     return () => {
       actif = false;
     };
-  }, [etudiantId]);
+  }, [etudiantId, versionReleve]);
 
   const promotions = useMemo(() => Array.from(new Set(cours.map((c) => c.promotion))).sort(), [cours]);
   const filtres = cours.filter((c) => {
@@ -163,7 +164,7 @@ export default function Notes() {
       </section>
 
       {choisi && (
-        <NotesCours key={choisi.id} cours={choisi} peutSaisir={peutSaisir} estJury={estJury} onFermer={() => setChoisi(null)} />
+        <NotesCours key={choisi.id} cours={choisi} peutSaisir={peutSaisir} estJury={estJury} onFermer={() => setChoisi(null)} onNotesChange={() => setVersionReleve((v) => v + 1)} />
       )}
 
       <section className="space-y-3">
