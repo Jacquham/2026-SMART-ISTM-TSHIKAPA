@@ -11,6 +11,8 @@ export type Cours = {
   credits: number | null;
   volume_horaire: number | null;
   statut: StatutCours;
+  ue_id: string | null;
+  actif: boolean;
 };
 
 export type Affectation = {
