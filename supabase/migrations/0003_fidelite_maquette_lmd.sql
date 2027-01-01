@@ -56,6 +56,31 @@ begin
 
   if not exists (
     select 1 from pg_constraint
+    where conname = 'cours_credits_nonneg'
+      and conrelid = 'public.cours'::regclass
+  ) then
+    alter table public.cours add constraint cours_credits_nonneg check (credits is null or credits >= 0);
+  end if;
+
+  if not exists (
+    select 1 from pg_constraint
+    where conname = 'programme_ue_credits_nonneg'
+      and conrelid = 'public.programme_ue'::regclass
+  ) then
+    alter table public.programme_ue add constraint programme_ue_credits_nonneg check (credits >= 0);
+  end if;
+
+  if not exists (
+    select 1 from pg_constraint
+    where conname = 'programme_ue_heures_nonneg'
+      and conrelid = 'public.programme_ue'::regclass
+  ) then
+    alter table public.programme_ue add constraint programme_ue_heures_nonneg
+      check (heures_cm >= 0 and heures_td >= 0 and heures_tp >= 0);
+  end if;
+
+  if not exists (
+    select 1 from pg_constraint
     where conname = 'cours_heures_tpe_nonneg'
       and conrelid = 'public.cours'::regclass
   ) then
@@ -78,6 +103,78 @@ $constraints$;
 
 create index if not exists programmes_periode_maquette_idx
   on public.programmes (section_id, grade, annee_application_debut, annee_application_fin);
+
+-- Empêcher la validation d'une maquette incomplète ou incohérente.
+-- Les EC restent facultatifs pour une UE qui n'en comporte pas dans la source.
+create or replace function public.verifier_maquette_avant_validation()
+returns trigger
+language plpgsql
+security definer
+set search_path = public, pg_temp
+as $function$
+declare
+  v_semestre record;
+begin
+  if new.statut = 'valide' and old.statut is distinct from 'valide' then
+    for v_semestre in
+      select s.numero,
+             coalesce(sum(pu.credits), 0) as credits
+        from generate_series(1, new.duree_semestres) as s(numero)
+        left join public.programme_ue pu
+          on pu.programme_id = new.id
+         and pu.semestre = s.numero
+         and pu.actif = true
+       group by s.numero
+    loop
+      if v_semestre.credits <> 30 then
+        raise exception 'Validation impossible : le semestre % totalise % crédit(s), au lieu de 30.',
+          v_semestre.numero, v_semestre.credits;
+      end if;
+    end loop;
+
+    if exists (
+      select 1
+        from public.programme_ue pu
+        join lateral (
+          select count(*) as nombre,
+                 coalesce(sum(c.credits), 0) as credits,
+                 coalesce(sum(c.heures_cm), 0) as heures_cm,
+                 coalesce(sum(c.heures_td), 0) as heures_td,
+                 coalesce(sum(c.heures_tp), 0) as heures_tp,
+                 count(c.heures_tpe) as tpe_renseignes,
+                 coalesce(sum(c.heures_tpe), 0) as heures_tpe
+            from public.cours c
+           where c.ue_id = pu.id
+             and c.actif = true
+        ) ec on ec.nombre > 0
+       where pu.programme_id = new.id
+         and pu.actif = true
+         and (
+           ec.credits <> pu.credits
+           or ec.heures_cm <> pu.heures_cm
+           or ec.heures_td <> pu.heures_td
+           or ec.heures_tp <> pu.heures_tp
+           or (
+             pu.heures_tpe is not null
+             and (
+               ec.tpe_renseignes <> ec.nombre
+               or ec.heures_tpe <> pu.heures_tpe
+             )
+           )
+         )
+    ) then
+      raise exception 'Validation impossible : au moins une UE présente des totaux EC différents (crédits, CMI, TD, TP ou TPE).';
+    end if;
+  end if;
+
+  return new;
+end;
+$function$;
+
+drop trigger if exists verifier_maquette_avant_validation on public.programmes;
+create trigger verifier_maquette_avant_validation
+  before update of statut on public.programmes
+  for each row execute function public.verifier_maquette_avant_validation();
 
 comment on column public.programmes.annee_debut is
   'Année de démarrage du programme/cohorte ; distincte de la période d’application de la maquette.';
