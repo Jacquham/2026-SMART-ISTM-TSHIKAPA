@@ -109,7 +109,7 @@ export default function GestionEc({ programme, ue, modifiable }: Props) {
       volume_horaire: edition.heures,
     };
 
-    let error;
+    let error: { code: string; message: string } | null = null;
     if (edition.id) {
       ({ error } = await supabase.from('cours').update(champs).eq('id', edition.id));
     } else {
@@ -142,6 +142,18 @@ export default function GestionEc({ programme, ue, modifiable }: Props) {
   const retirer = async (ec: ElementConstitutif) => {
     if (!window.confirm(`Retirer l’EC « ${ec.code} – ${ec.intitule} » ? Il sera désactivé et conservé dans les données.`)) return;
     setErreur(null);
+    const { count, error: erreurAffectation } = await supabase
+      .from('affectations')
+      .select('id', { count: 'exact', head: true })
+      .eq('cours_id', ec.id);
+    if (erreurAffectation) {
+      setErreur(erreurAffectation.message);
+      return;
+    }
+    if ((count ?? 0) > 0) {
+      setErreur('Cet EC possède déjà une ou plusieurs affectations. Il ne peut pas être retiré afin de préserver les charges horaires et leur historique.');
+      return;
+    }
     const { error } = await supabase
       .from('cours')
       .update({ actif: false })
@@ -165,6 +177,12 @@ export default function GestionEc({ programme, ue, modifiable }: Props) {
         <span className="text-xs text-slate-500">{elements.length} EC</span>
       </div>
 
+      {elements.length > 0 && (
+        <p className="mt-2 text-xs text-slate-600">
+          Total EC : {elements.reduce((total, ec) => total + (ec.credits ?? 0), 0)} crédit(s) · {elements.reduce((total, ec) => total + (ec.volume_horaire ?? 0), 0)} h
+          {' '}— UE : {ue.credits} crédit(s) · {ue.heures_cm + ue.heures_td + ue.heures_tp} h
+        </p>
+      )}
       {elements.length === 0 ? (
         <p className="mt-2 text-xs text-slate-500">Aucun EC enregistré pour cette UE.</p>
       ) : (
