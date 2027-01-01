@@ -10,6 +10,25 @@ alter table public.cours
 alter table public.cours
   add column if not exists actif boolean not null default true;
 
+alter table public.cours
+  add column if not exists heures_cm integer not null default 0,
+  add column if not exists heures_td integer not null default 0,
+  add column if not exists heures_tp integer not null default 0;
+
+do $constraints$
+begin
+  if not exists (select 1 from pg_constraint where conname = 'cours_heures_cm_nonneg' and conrelid = 'public.cours'::regclass) then
+    alter table public.cours add constraint cours_heures_cm_nonneg check (heures_cm >= 0);
+  end if;
+  if not exists (select 1 from pg_constraint where conname = 'cours_heures_td_nonneg' and conrelid = 'public.cours'::regclass) then
+    alter table public.cours add constraint cours_heures_td_nonneg check (heures_td >= 0);
+  end if;
+  if not exists (select 1 from pg_constraint where conname = 'cours_heures_tp_nonneg' and conrelid = 'public.cours'::regclass) then
+    alter table public.cours add constraint cours_heures_tp_nonneg check (heures_tp >= 0);
+  end if;
+end;
+$constraints$;
+
 create index if not exists cours_ue_id_idx
   on public.cours (ue_id)
   where ue_id is not null;
@@ -59,10 +78,10 @@ begin
   -- Les changements purement opérationnels du statut du cours restent possibles.
   if tg_op = 'UPDATE'
      and row(new.code, new.intitule, new.section_id, new.promotion, new.semestre,
-             new.annee_academique, new.credits, new.volume_horaire, new.ue_id, new.actif)
+             new.annee_academique, new.credits, new.volume_horaire, new.heures_cm, new.heures_td, new.heures_tp, new.ue_id, new.actif)
          is not distinct from
          row(old.code, old.intitule, old.section_id, old.promotion, old.semestre,
-             old.annee_academique, old.credits, old.volume_horaire, old.ue_id, old.actif) then
+             old.annee_academique, old.credits, old.volume_horaire, old.heures_cm, old.heures_td, old.heures_tp, old.ue_id, old.actif) then
     return new;
   end if;
 
@@ -84,6 +103,9 @@ begin
   end if;
   if new.semestre <> ('S' || v.semestre::text) then
     raise exception 'Le semestre de l''EC doit correspondre à celui de son UE.';
+  end if;
+  if new.volume_horaire is distinct from (new.heures_cm + new.heures_td + new.heures_tp) then
+    raise exception 'Le volume horaire de l''EC doit être égal à la somme CM + TD + TP.';
   end if;
 
   return new;
